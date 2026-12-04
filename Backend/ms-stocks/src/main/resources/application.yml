@@ -1,0 +1,6 @@
+# Port, base de données et Eureka viennent de config-server (config/ms-stocks.yml & config/application.yml)
+spring:
+  application:
+    name: ms-stocks
+  config:
+    import: configserver:http://${CONFIG_HOST:localhost}:8888
