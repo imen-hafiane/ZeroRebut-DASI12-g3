@@ -383,6 +383,7 @@
         }
         .btn-action-offre:hover { background: var(--accent-purple-bg); color: var(--accent-purple); border-color: var(--accent-purple); }
         .btn-action-don:hover { background: var(--accent-blue-bg); color: var(--accent-blue); border-color: var(--accent-blue); }
+        .btn-action-edit:hover { background: var(--accent-amber-bg); color: var(--accent-amber); border-color: var(--accent-amber); }
         .btn-action-rebut:hover { background: var(--accent-danger-bg); color: var(--accent-danger); border-color: var(--accent-danger); }
 
         /* MODAL */
@@ -477,17 +478,6 @@
                     <p>Gestion des stocks alimentaires & détection anti-gaspillage</p>
                 </div>
             </div>
-            <div class="navbar-actions">
-                <div class="status-chip">
-                    <span class="dot-green"></span> Eureka (8761)
-                </div>
-                <div class="status-chip">
-                    <span class="dot-green"></span> Config (8888)
-                </div>
-                <a href="/swagger-ui.html" target="_blank" class="btn-link-swagger">
-                    📘 Swagger OpenAPI
-                </a>
-            </div>
         </header>
 
         <!-- KPI CARDS -->
@@ -549,7 +539,6 @@
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th>
                         <th>Article & Magasin</th>
                         <th>Catégorie</th>
                         <th>Quantité</th>
@@ -561,7 +550,7 @@
                 </thead>
                 <tbody id="articlesTableBody">
                     <tr>
-                        <td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">
                             Chargement des articles...
                         </td>
                     </tr>
@@ -570,14 +559,15 @@
         </section>
     </div>
 
-    <!-- MODAL AJOUT ARTICLE -->
+    <!-- MODAL AJOUT / MODIFICATION ARTICLE -->
     <div id="addModal" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>➕ Ajouter un article en stock</h2>
+                <h2 id="modalTitle">➕ Ajouter un article en stock</h2>
                 <button class="btn-close" onclick="closeAddModal()">&times;</button>
             </div>
             <form id="addArticleForm" onsubmit="submitArticle(event)">
+                <input type="hidden" id="editArticleId" value="">
                 <div class="form-grid">
                     <div class="form-group form-group-full">
                         <label class="form-label">Nom du produit *</label>
@@ -671,7 +661,7 @@
         function renderArticles(articles) {
             const tbody = document.getElementById('articlesTableBody');
             if (articles.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 30px;">Aucun article trouvé.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 30px;">Aucun article trouvé.</td></tr>`;
                 return;
             }
 
@@ -688,7 +678,6 @@
 
                 return `
                     <tr>
-                        <td style="font-weight: 700; color: var(--text-muted);">#${a.id}</td>
                         <td>
                             <strong>${a.nom}</strong>
                             <div class="product-meta">🏪 ${a.nomMagasin || 'Magasin'} · ${a.rayonStockage || 'Rayon général'}</div>
@@ -709,6 +698,7 @@
                             <div class="action-btns">
                                 <button class="btn-action btn-action-offre" title="Réserver pour MS2 - Offres" onclick="reserverOffre(${a.id})">🛒 Offre</button>
                                 <button class="btn-action btn-action-don" title="Réserver pour MS4 - Dons" onclick="reserverDon(${a.id})">🎁 Don</button>
+                                <button class="btn-action btn-action-edit" title="Modifier l'article" onclick="openEditModal(${a.id})">✏️</button>
                                 <button class="btn-action btn-action-rebut" title="Mettre au rebut" onclick="rebuterArticle(${a.id})">🗑️</button>
                             </div>
                         </td>
@@ -758,7 +748,34 @@
         }
 
         // Modal
-        function openAddModal() { document.getElementById('addModal').style.display = 'flex'; }
+        function openAddModal() {
+            document.getElementById('editArticleId').value = '';
+            document.getElementById('modalTitle').innerText = '➕ Ajouter un article en stock';
+            document.getElementById('addArticleForm').reset();
+            const defDate = new Date();
+            defDate.setDate(defDate.getDate() + 3);
+            document.getElementById('datePeremption').value = defDate.toISOString().split('T')[0];
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
+        function openEditModal(id) {
+            const article = allArticles.find(a => a.id === id);
+            if (!article) return;
+
+            document.getElementById('editArticleId').value = article.id;
+            document.getElementById('modalTitle').innerText = "✏️ Modifier l'article";
+            document.getElementById('nom').value = article.nom || '';
+            document.getElementById('codeBarre').value = article.codeBarre || '';
+            document.getElementById('categorie').value = article.categorie || 'BOULANGERIE_PATISSERIE';
+            document.getElementById('quantiteDisponible').value = article.quantiteDisponible ?? 0;
+            document.getElementById('quantiteAlerte').value = article.quantiteAlerte ?? 5;
+            document.getElementById('prixOriginal').value = article.prixOriginal ?? 1.0;
+            document.getElementById('datePeremption').value = article.datePeremption || '';
+            document.getElementById('nomMagasin').value = article.nomMagasin || '';
+            document.getElementById('rayonStockage').value = article.rayonStockage || '';
+            document.getElementById('addModal').style.display = 'flex';
+        }
+
         function closeAddModal() { document.getElementById('addModal').style.display = 'none'; }
 
         function parseNumberInput(val) {
@@ -798,23 +815,29 @@
                     }
                 }
 
+                const editingId = document.getElementById('editArticleId').value;
+                const existingArticle = editingId ? allArticles.find(a => a.id === Number(editingId)) : null;
+
                 const payload = {
                     nom: document.getElementById('nom').value.trim(),
                     codeBarre: document.getElementById('codeBarre').value.trim() || "3560070891000",
                     categorie: document.getElementById('categorie').value,
-                    unite: "PIECE",
+                    unite: existingArticle?.unite || "PIECE",
                     quantiteDisponible: qteVal,
                     quantiteAlerte: alerteVal,
                     prixOriginal: prixVal,
                     datePeremption: dlcVal,
-                    statut: "DISPONIBLE",
-                    idCommercant: 101,
+                    statut: existingArticle?.statut || "DISPONIBLE",
+                    idCommercant: existingArticle?.idCommercant || 101,
                     nomMagasin: document.getElementById('nomMagasin').value.trim(),
                     rayonStockage: document.getElementById('rayonStockage').value.trim()
                 };
 
-                const res = await fetch('/api/v1/stocks', {
-                    method: 'POST',
+                const url = editingId ? `/api/v1/stocks/${editingId}` : '/api/v1/stocks';
+                const method = editingId ? 'PUT' : 'POST';
+
+                const res = await fetch(url, {
+                    method: method,
                     headers: { 
                         'Content-Type': 'application/json',
                         'Accept': 'application/json'
@@ -824,13 +847,14 @@
 
                 if (res.ok) {
                     closeAddModal();
+                    document.getElementById('editArticleId').value = '';
                     document.getElementById('addArticleForm').reset();
                     // Réinitialiser la date par défaut à J+3
                     const defDate = new Date();
                     defDate.setDate(defDate.getDate() + 3);
                     document.getElementById('datePeremption').value = defDate.toISOString().split('T')[0];
                     fetchArticles();
-                    alert("Article ajouté avec succès !");
+                    alert(editingId ? "Article modifié avec succès !" : "Article ajouté avec succès !");
                 } else {
                     let errMessage = "Erreur lors de la création de l'article";
                     try {
