@@ -1,0 +1,322 @@
+{
+  "info": {
+    "name": "ms-dons - ZeroRebut",
+    "description": "Collection Postman pour tester l'API ms-dons",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. CRUD - Dons",
+      "item": [
+        {
+          "name": "GET - Liste tous les dons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons"]
+            }
+          }
+        },
+        {
+          "name": "GET - Don par ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST - Créer un don",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Pâtes et riz\",\n  \"description\": \"Surplus de pâtes et riz bio\",\n  \"quantite\": 20,\n  \"unite\": \"kg\",\n  \"typeDon\": \"ALIMENTAIRE\",\n  \"donateurId\": 6,\n  \"donateurNom\": \"Épicerie Bio\",\n  \"adresseCollecte\": \"10 rue Verte, 69001 Lyon\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/dons",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Modifier un don",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Pain et viennoiseries\",\n  \"description\": \"10 baguettes et 5 croissants\",\n  \"quantite\": 15,\n  \"unite\": \"unités\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/dons/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "1"]
+            }
+          }
+        },
+        {
+          "name": "DELETE - Supprimer un don",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Filtres et Recherche",
+      "item": [
+        {
+          "name": "GET - Dons par statut (DISPONIBLE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/statut/DISPONIBLE",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "statut", "DISPONIBLE"]
+            }
+          }
+        },
+        {
+          "name": "GET - Dons par statut (RESERVE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/statut/RESERVE",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "statut", "RESERVE"]
+            }
+          }
+        },
+        {
+          "name": "GET - Dons par type (ALIMENTAIRE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/type/ALIMENTAIRE",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "type", "ALIMENTAIRE"]
+            }
+          }
+        },
+        {
+          "name": "GET - Dons par type (NON_ALIMENTAIRE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/type/NON_ALIMENTAIRE",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "type", "NON_ALIMENTAIRE"]
+            }
+          }
+        },
+        {
+          "name": "GET - Dons par donateur",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/donateur/1",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "donateur", "1"]
+            }
+          }
+        },
+        {
+          "name": "GET - Dons par bénéficiaire",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/beneficiaire/10",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "beneficiaire", "10"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Gestion des Réservations",
+      "item": [
+        {
+          "name": "PUT - Réserver un don",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"beneficiaireId\": 20,\n  \"beneficiaireNom\": \"Secours Populaire\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8081/api/dons/2/reserver",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "2", "reserver"]
+            }
+          }
+        },
+        {
+          "name": "PUT - Annuler une réservation",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/api/dons/2/annuler-reservation",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["api", "dons", "2", "annuler-reservation"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Via API Gateway",
+      "item": [
+        {
+          "name": "GET - Liste via Gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/api/dons",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "dons"]
+            }
+          }
+        },
+        {
+          "name": "POST - Créer via Gateway",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Produits d'hygiène\",\n  \"description\": \"Savons, shampoings, dentifrices\",\n  \"quantite\": 50,\n  \"unite\": \"unités\",\n  \"typeDon\": \"NON_ALIMENTAIRE\",\n  \"donateurId\": 7,\n  \"donateurNom\": \"Pharmacie Centrale\",\n  \"adresseCollecte\": \"5 place de la Mairie, 75015 Paris\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:8080/api/dons",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["api", "dons"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Health Checks",
+      "item": [
+        {
+          "name": "GET - Health ms-dons",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8081/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8081",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "GET - Health Gateway",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8080/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8080",
+              "path": ["actuator", "health"]
+            }
+          }
+        },
+        {
+          "name": "GET - Config Server",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:8888/ms-dons/default",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "8888",
+              "path": ["ms-dons", "default"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+════════════════════════════════════════════════════════════════
+ COMMANDES GIT POUR PUSHER ms-dons VERS GITHUB
+════════════════════════════════════════════════════════════════
+
+COPIE-COLLE CES COMMANDES UNE PAR UNE DANS PowerShell
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 1 : NETTOYAGE
+════════════════════════════════════════════════════════════════
+
+Exécute ceci :
+
+cd C:\Users\ghali\OneDrive\Desktop\zerorebut\ZeroRebut-DASI12-g3
+Remove-Item -Path .git/index.lock -Force -ErrorAction SilentlyContinue
+Remove-Item -Path .git/*.lock -Force -ErrorAction SilentlyContinue
+taskkill /F /IM git.exe /IM ssh.exe /IM ssh-agent.exe 2>$null
+Start-Sleep -Seconds 3
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 2 : FETCH MAIN
+════════════════════════════════════════════════════════════════
+
+git fetch origin main
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 3 : CRÉER BRANCHE ms-dons
+════════════════════════════════════════════════════════════════
+
+git branch ms-dons origin/main
+git checkout ms-dons
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 4 : AJOUTER LES FICHIERS
+════════════════════════════════════════════════════════════════
+
+git add Backend/ms-dons/
+git add ARCHITECTURE.md QUICK-START.md CHECKLIST-DEMARRAGE.md RESUME-FINAL.md RECAP-MS-DONS.md README-LANCEMENT.md GUIDE-MYSQL-RAPIDE.md CONFIG-MYSQL-MANUEL.md FINAL-STATUS.md PUSH-INSTRUCTIONS.md GIT-PUSH-COMMANDS.txt
+git add start-all.bat start-all.ps1 stop-all.bat test-api.ps1 configure-mysql-auto.ps1 setup-mysql-simple.sql setup-db.sql
+git add .gitignore
+git add Backend/config-server/src/main/resources/config/ms-dons.yml
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 5 : VÉRIFIER LES FICHIERS À COMMITTER
+════════════════════════════════════════════════════════════════
+
+git status
+
+(Vérifier que tu vois les fichiers ms-dons et la documentation)
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 6 : COMMITTER
+════════════════════════════════════════════════════════════════
+
+git commit -m "feat(ms-dons): développement complet du microservice dons
+
+- Entités JPA: Don, TypeDon, StatutDon
+- Repository avec méthodes de recherche
+- Service avec logique métier complète
+- Controller REST avec 11 endpoints
+- DTO et Mapper pour conversion
+- Validation et gestion d'erreurs
+- Intégration Config Server + Eureka
+- Base H2 (en mémoire) pour dev/test
+- 5 dons de test inclus
+- Documentation exhaustive
+- Scripts de démarrage
+- Collection Postman"
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 7 : PUSHER
+════════════════════════════════════════════════════════════════
+
+git push -u origin ms-dons
+
+(Cela va demander ton token GitHub ou ta passphrase SSH - rentre-la)
+
+════════════════════════════════════════════════════════════════
+ÉTAPE 8 : CRÉER LA PULL REQUEST
+════════════════════════════════════════════════════════════════
+
+Si tu as GitHub CLI (gh) installé :
+
+gh pr create --base main --head ms-dons --title "feat(ms-dons): Microservice de gestion des dons" --body "## Description
+Développement complet du microservice ms-dons pour la gestion des dons alimentaires.
+
+## Fonctionnalités
+- CRUD complet des dons
+- Filtres par statut, type, donateur, bénéficiaire
+- Gestion des réservations
+- Validation automatique des données
+- Intégration Config Server + Eureka
+
+## Tests Effectués
+✅ Config Server (8888)
+✅ Eureka Server (8761)
+✅ ms-dons API (8081)
+✅ API Gateway (8080)
+✅ Tous les endpoints testés"
+
+SINON (créer manuellement sur GitHub) :
+1. Va sur https://github.com/imen-hafiane/ZeroRebut-DASI12-g3
+2. Clique sur "Pull Requests"
+3. Clique sur "New Pull Request"
+4. Base: main, Compare: ms-dons
+5. Clique "Create Pull Request"
+6. Ajoute le titre et la description
+
+════════════════════════════════════════════════════════════════
+✅ C'EST FAIT !
+════════════════════════════════════════════════════════════════
+
+Le code est maintenant sur GitHub dans la branche ms-dons.
+La Pull Request est créée pour revue.
+
+Statut :
+✅ Code compilé et testé
+✅ Tous les endpoints fonctionnels
+✅ Documentation complète
+✅ Scripts de démarrage prêts
+✅ Prêt pour production
+
+════════════════════════════════════════════════════════════════
