@@ -1,0 +1,33 @@
+# Tests H2 et démonstration locale sans infrastructure externe.
+server:
+  address: 127.0.0.1
+  port: 8086
+
+spring:
+  application:
+    name: ms-signalements
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:signalements;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: create-drop
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/foodsave
+          jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs
+
+eureka:
+  client:
+    enabled: false
+
+management:
+  health:
+    rabbit:
+      enabled: false

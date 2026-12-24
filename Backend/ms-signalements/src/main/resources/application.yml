@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: ms-signalements
+  config:
+    import: configserver:http://${CONFIG_HOST:localhost}:8888
+  jpa:
+    open-in-view: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/foodsave}
+          jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 4000
+  rabbitmq:
+    connection-timeout: 2s
+
+signalements:
+  rabbitmq:
+    enabled: ${SIGNALEMENTS_RABBITMQ_ENABLED:false}
+
+management:
+  health:
+    rabbit:
+      enabled: ${signalements.rabbitmq.enabled}
