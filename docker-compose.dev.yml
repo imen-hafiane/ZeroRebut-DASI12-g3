@@ -1,0 +1,11 @@
+# Services d'infrastructure pour le développement local
+# Lancer : docker compose -f docker-compose.dev.yml up -d
+# Arrêter : docker compose -f docker-compose.dev.yml down
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: zerorebut-rabbitmq
+    ports:
+      - "5672:5672"     # AMQP (microservices)
+      - "15672:15672"   # Interface web : http://localhost:15672 (guest / guest)
+    restart: unless-stopped
