@@ -11,6 +11,8 @@ import tn.esprit.zerorebut.offres.dto.*;
 import tn.esprit.zerorebut.offres.exception.RegleMetierException;
 import tn.esprit.zerorebut.offres.exception.RessourceIntrouvableException;
 import tn.esprit.zerorebut.offres.mapper.OffreMapper;
+import tn.esprit.zerorebut.offres.messaging.OffreEventPublisher;
+import tn.esprit.zerorebut.offres.messaging.TypeEvenementOffre;
 import tn.esprit.zerorebut.offres.repository.CategorieRepository;
 import tn.esprit.zerorebut.offres.repository.OffreRepository;
 
@@ -34,6 +36,7 @@ public class OffreServiceImpl implements OffreService {
     private final CategorieRepository categorieRepository;
     private final OffreMapper mapper;
     private final StockReservationService stockReservationService;
+    private final OffreEventPublisher eventPublisher;
 
     // ---------- CRUD ----------
 
@@ -90,7 +93,7 @@ public class OffreServiceImpl implements OffreService {
             stockReservationService.reserverProduits(offre);
         }
         log.info("Offre publiée : {} ({} paniers)", idOffre, offre.getQuantiteDisponible());
-        // S7 : publier l'événement OffrePubliee (RabbitMQ)
+        eventPublisher.publier(offre, TypeEvenementOffre.OFFRE_PUBLIEE);
         return mapper.toResponse(offre);
     }
 
@@ -99,7 +102,7 @@ public class OffreServiceImpl implements OffreService {
         Offre offre = trouver(idOffre);
         offre.suspendre();
         log.info("Offre suspendue : {}", idOffre);
-        // S7 : publier l'événement OffreSuspendue
+        eventPublisher.publier(offre, TypeEvenementOffre.OFFRE_SUSPENDUE);
         return mapper.toResponse(offre);
     }
 
@@ -113,6 +116,7 @@ public class OffreServiceImpl implements OffreService {
             stockReservationService.libererProduits(offre, paniersNonVendus);
         }
         log.info("Offre désactivée : {}", idOffre);
+        eventPublisher.publier(offre, TypeEvenementOffre.OFFRE_DESACTIVEE);
         return mapper.toResponse(offre);
     }
 
@@ -180,7 +184,7 @@ public class OffreServiceImpl implements OffreService {
         log.info("Offre {} : {} panier(s) réservé(s), reste {}", idOffre, quantite, offre.getQuantiteDisponible());
         if (offre.getStatut() == StatutOffre.EPUISEE) {
             log.info("Offre {} épuisée", idOffre);
-            // S7 : publier l'événement OffreEpuisee
+            eventPublisher.publier(offre, TypeEvenementOffre.OFFRE_EPUISEE);
         }
         return mapper.toResponse(offre);
     }

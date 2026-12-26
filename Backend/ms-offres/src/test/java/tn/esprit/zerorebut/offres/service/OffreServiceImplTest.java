@@ -14,6 +14,8 @@ import tn.esprit.zerorebut.offres.exception.RegleMetierException;
 import tn.esprit.zerorebut.offres.exception.RessourceIntrouvableException;
 import tn.esprit.zerorebut.offres.mapper.CategorieMapper;
 import tn.esprit.zerorebut.offres.mapper.OffreMapper;
+import tn.esprit.zerorebut.offres.messaging.OffreEventPublisher;
+import tn.esprit.zerorebut.offres.messaging.TypeEvenementOffre;
 import tn.esprit.zerorebut.offres.repository.CategorieRepository;
 import tn.esprit.zerorebut.offres.repository.OffreRepository;
 
@@ -38,13 +40,15 @@ class OffreServiceImplTest {
     private CategorieRepository categorieRepository;
     @Mock
     private StockReservationService stockReservationService;
+    @Mock
+    private OffreEventPublisher eventPublisher;
 
     private OffreServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new OffreServiceImpl(offreRepository, categorieRepository, new OffreMapper(new CategorieMapper()),
-                stockReservationService);
+                stockReservationService, eventPublisher);
     }
 
     private OffreRequest requete(long idCategorie) {
@@ -119,6 +123,7 @@ class OffreServiceImplTest {
         service.publier(1L);
 
         verify(stockReservationService).reserverProduits(offre);
+        verify(eventPublisher).publier(offre, TypeEvenementOffre.OFFRE_PUBLIEE);
         assertThat(offre.getStatut()).isEqualTo(StatutOffre.DISPONIBLE);
     }
 
@@ -144,6 +149,18 @@ class OffreServiceImplTest {
         service.desactiver(1L);
 
         verify(stockReservationService).libererProduits(offre, 3);
+        verify(eventPublisher).publier(offre, TypeEvenementOffre.OFFRE_DESACTIVEE);
+    }
+
+    @Test
+    @DisplayName("Réserver le dernier panier publie l'événement OffreEpuisee")
+    void reserver_dernierPanier_publieEpuisee() {
+        Offre offre = offrePubliee(); // 5 paniers
+        when(offreRepository.findById(1L)).thenReturn(Optional.of(offre));
+
+        service.reserver(1L, 5);
+
+        verify(eventPublisher).publier(offre, TypeEvenementOffre.OFFRE_EPUISEE);
     }
 
     private Offre offrePubliee() {
