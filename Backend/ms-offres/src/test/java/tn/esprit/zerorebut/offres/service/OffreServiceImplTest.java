@@ -36,12 +36,15 @@ class OffreServiceImplTest {
     private OffreRepository offreRepository;
     @Mock
     private CategorieRepository categorieRepository;
+    @Mock
+    private StockReservationService stockReservationService;
 
     private OffreServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new OffreServiceImpl(offreRepository, categorieRepository, new OffreMapper(new CategorieMapper()));
+        service = new OffreServiceImpl(offreRepository, categorieRepository, new OffreMapper(new CategorieMapper()),
+                stockReservationService);
     }
 
     private OffreRequest requete(long idCategorie) {
@@ -104,6 +107,43 @@ class OffreServiceImplTest {
 
         assertThat(service.expirerOffresDepassees()).isEqualTo(1);
         assertThat(expiree.getStatut()).isEqualTo(StatutOffre.EXPIREE);
+    }
+
+    @Test
+    @DisplayName("Publier un brouillon réserve les produits dans MS1")
+    void publier_reserveDansMs1() {
+        Offre offre = new OffreMapper(new CategorieMapper())
+                .toEntity(requete(1L), Categorie.builder().idCategorie(1L).nom("Boulangerie").build());
+        when(offreRepository.findById(1L)).thenReturn(Optional.of(offre));
+
+        service.publier(1L);
+
+        verify(stockReservationService).reserverProduits(offre);
+        assertThat(offre.getStatut()).isEqualTo(StatutOffre.DISPONIBLE);
+    }
+
+    @Test
+    @DisplayName("Republier une offre suspendue ne réserve pas une seconde fois")
+    void republier_neReservePas() {
+        Offre offre = offrePubliee();
+        offre.suspendre();
+        when(offreRepository.findById(1L)).thenReturn(Optional.of(offre));
+
+        service.publier(1L);
+
+        verify(stockReservationService, never()).reserverProduits(any());
+    }
+
+    @Test
+    @DisplayName("Désactiver une offre publiée libère les paniers non vendus dans MS1")
+    void desactiver_libereDansMs1() {
+        Offre offre = offrePubliee();
+        offre.reserver(2); // 5 paniers - 2 vendus = 3 non vendus
+        when(offreRepository.findById(1L)).thenReturn(Optional.of(offre));
+
+        service.desactiver(1L);
+
+        verify(stockReservationService).libererProduits(offre, 3);
     }
 
     private Offre offrePubliee() {

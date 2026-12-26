@@ -17,6 +17,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tn.esprit.zerorebut.offres.exception.RegleMetierException;
 import tn.esprit.zerorebut.offres.exception.RessourceIntrouvableException;
+import tn.esprit.zerorebut.offres.exception.ServiceIndisponibleException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -37,6 +38,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RegleMetierException.class)
     public ProblemDetail regleMetier(RegleMetierException ex) {
         return probleme(HttpStatus.CONFLICT, "Règle métier non respectée", ex.getMessage());
+    }
+
+    @ExceptionHandler(ServiceIndisponibleException.class)
+    public ProblemDetail indisponible(ServiceIndisponibleException ex) {
+        log.warn("Service distant indisponible : {}", ex.getMessage());
+        return probleme(HttpStatus.SERVICE_UNAVAILABLE, "Service indisponible", ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

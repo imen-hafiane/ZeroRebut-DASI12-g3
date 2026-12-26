@@ -33,6 +33,7 @@ public class OffreServiceImpl implements OffreService {
     private final OffreRepository offreRepository;
     private final CategorieRepository categorieRepository;
     private final OffreMapper mapper;
+    private final StockReservationService stockReservationService;
 
     // ---------- CRUD ----------
 
@@ -82,9 +83,13 @@ public class OffreServiceImpl implements OffreService {
     @Override
     public OffreResponse publier(Long idOffre) {
         Offre offre = trouver(idOffre);
-        offre.publier();
+        boolean premierePublication = offre.getStatut() == StatutOffre.BROUILLON;
+        offre.publier(); // valide les règles métier AVANT d'appeler MS1
+        if (premierePublication) {
+            // Republier une offre suspendue ne réserve pas une 2e fois : le stock l'est déjà
+            stockReservationService.reserverProduits(offre);
+        }
         log.info("Offre publiée : {} ({} paniers)", idOffre, offre.getQuantiteDisponible());
-        // S6 : réserver les produits dans MS1 (OpenFeign)
         // S7 : publier l'événement OffrePubliee (RabbitMQ)
         return mapper.toResponse(offre);
     }
@@ -101,9 +106,13 @@ public class OffreServiceImpl implements OffreService {
     @Override
     public OffreResponse desactiver(Long idOffre) {
         Offre offre = trouver(idOffre);
+        boolean dejaPubliee = offre.getStatut() != StatutOffre.BROUILLON;
+        int paniersNonVendus = offre.getQuantiteDisponible();
         offre.desactiver();
+        if (dejaPubliee) {
+            stockReservationService.libererProduits(offre, paniersNonVendus);
+        }
         log.info("Offre désactivée : {}", idOffre);
-        // S6 : libérer les produits réservés dans MS1
         return mapper.toResponse(offre);
     }
 
