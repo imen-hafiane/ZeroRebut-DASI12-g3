@@ -1,0 +1,148 @@
+{
+  "realm": "foodsave",
+  "enabled": true,
+  "displayName": "ZeroRebut - FoodSave",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "accessTokenLifespan": 3600,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Administrateur de la plateforme ZeroRebut"
+      },
+      {
+        "name": "COMMERCANT",
+        "description": "Commerçant gérant ses stocks, offres anti-gaspillage et dons"
+      },
+      {
+        "name": "CONSOMMATEUR",
+        "description": "Consommateur consultant et réservant des paniers"
+      },
+      {
+        "name": "ASSOCIATION",
+        "description": "Association bénéficiaire de dons alimentaires et collectes"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "zerorebut-frontend",
+      "name": "ZeroRebut Angular Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "/",
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "zerorebut-gateway",
+      "name": "ZeroRebut API Gateway & Tests",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "zerorebut-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8080",
+        "http://localhost:4200"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "email": "admin@zerorebut.tn",
+      "firstName": "Admin",
+      "lastName": "ZeroRebut",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    },
+    {
+      "username": "commercant",
+      "email": "commercant@zerorebut.tn",
+      "firstName": "Commercant",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "commercant",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COMMERCANT"
+      ]
+    },
+    {
+      "username": "consommateur",
+      "email": "consommateur@zerorebut.tn",
+      "firstName": "Consommateur",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "consommateur",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CONSOMMATEUR"
+      ]
+    },
+    {
+      "username": "association",
+      "email": "association@zerorebut.tn",
+      "firstName": "Association",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "association",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ASSOCIATION"
+      ]
+    }
+  ]
+}
