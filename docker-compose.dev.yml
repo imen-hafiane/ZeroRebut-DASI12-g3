@@ -9,3 +9,16 @@ services:
       - "5672:5672"     # AMQP (microservices)
       - "15672:15672"   # Interface web : http://localhost:15672 (guest / guest)
     restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.6
+    container_name: zerorebut-keycloak
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"     # Console & API : http://localhost:8180 (admin / admin, realm: foodsave)
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import
+    restart: unless-stopped
