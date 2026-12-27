@@ -35,11 +35,8 @@ public class UserContextHeaderFilter implements GlobalFilter, Ordered {
                             .map(GrantedAuthority::getAuthority)
                             .collect(Collectors.joining(","));
 
-                    ServerHttpRequest mutatedRequest = exchange.getRequest().mutate()
+                    ServerHttpRequest mutatedRequest = stripUserHeaders(exchange.getRequest())
                             .headers(headers -> {
-                                headers.remove(HEADER_USER_ID);
-                                headers.remove(HEADER_USERNAME);
-                                headers.remove(HEADER_USER_ROLES);
                                 if (userId != null) {
                                     headers.add(HEADER_USER_ID, userId);
                                 }
@@ -53,7 +50,18 @@ public class UserContextHeaderFilter implements GlobalFilter, Ordered {
                             .build();
                     return chain.filter(exchange.mutate().request(mutatedRequest).build());
                 })
-                .switchIfEmpty(chain.filter(exchange));
+                .switchIfEmpty(Mono.defer(() -> {
+                    ServerHttpRequest sanitizedRequest = stripUserHeaders(exchange.getRequest()).build();
+                    return chain.filter(exchange.mutate().request(sanitizedRequest).build());
+                }));
+    }
+
+    private ServerHttpRequest.Builder stripUserHeaders(ServerHttpRequest request) {
+        return request.mutate().headers(headers -> {
+            headers.remove(HEADER_USER_ID);
+            headers.remove(HEADER_USERNAME);
+            headers.remove(HEADER_USER_ROLES);
+        });
     }
 
     @Override

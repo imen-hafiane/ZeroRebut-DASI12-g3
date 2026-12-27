@@ -128,6 +128,21 @@ class SecurityConfigTest {
     }
 
     @Test
+    @DisplayName("GET /api/offres anonyme supprime les en-têtes X-User-* usurpés par le client")
+    void shouldStripSpoofedUserHeadersOnAnonymousRequest() {
+        webTestClient.get().uri("/api/offres")
+                .header("X-User-Id", "fake-admin-id")
+                .header("X-User-Username", "fake-admin")
+                .header("X-User-Roles", "ROLE_ADMIN")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo("")
+                .jsonPath("$.username").isEqualTo("")
+                .jsonPath("$.roles").isEqualTo("");
+    }
+
+    @Test
     @DisplayName("GET /api/v1/stocks sans jeton retourne 401 Unauthorized")
     void shouldRejectUnauthenticatedStockRequest() {
         webTestClient.get().uri("/api/v1/stocks")
