@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: ms-collecte
+  cloud:
+    config:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:collectes;MODE=MySQL;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+eureka:
+  client:
+    enabled: false
+ms5:
+  messaging: false
+  qr-secret: test-only-secret-for-qr-validation-32bytes
