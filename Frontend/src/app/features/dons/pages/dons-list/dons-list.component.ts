@@ -75,9 +75,9 @@ import { Don, TYPES_DON, STATUTS_DON } from '../../../../core/models/don.model';
       <div *ngIf="!loading && !error && filteredDons.length > 0" class="dons-grid">
         <div *ngFor="let don of filteredDons" class="don-card">
           <div class="don-header">
-            <h3>{{ don.libelle }}</h3>
-            <span class="badge" [ngClass]="'badge-' + don.statutDon.nom.toLowerCase()">
-              {{ don.statutDon.nom }}
+            <h3>{{ don.titre }}</h3>
+            <span class="badge" [ngClass]="'badge-' + don.statut.toLowerCase()">
+              {{ don.statut }}
             </span>
           </div>
 
@@ -87,7 +87,7 @@ import { Don, TYPES_DON, STATUTS_DON } from '../../../../core/models/don.model';
             <div class="don-info">
               <div class="info-row">
                 <span class="label">Type:</span>
-                <span class="value">{{ don.typeDon.nom }}</span>
+                <span class="value">{{ don.typeDon }}</span>
               </div>
               <div class="info-row">
                 <span class="label">Quantité:</span>
@@ -95,11 +95,11 @@ import { Don, TYPES_DON, STATUTS_DON } from '../../../../core/models/don.model';
               </div>
               <div class="info-row">
                 <span class="label">Donateur:</span>
-                <span class="value">{{ don.donateur.nom }} ({{ don.donateur.email }})</span>
+                <span class="value">{{ don.donateurNom }}</span>
               </div>
-              <div class="info-row" *ngIf="don.beneficiaire">
-                <span class="label">Bénéficiaire:</span>
-                <span class="value">{{ don.beneficiaire.nom }}</span>
+              <div class="info-row" *ngIf="don.reserveParNom">
+                <span class="label">Réservé par:</span>
+                <span class="value">{{ don.reserveParNom }}</span>
               </div>
               <div class="info-row">
                 <span class="label">Créé:</span>
@@ -411,15 +411,20 @@ export class DonsListComponent implements OnInit {
     this.loading = true;
     this.error = null;
     
+    console.log('📋 DonsListComponent - Loading all dons...');
+    
     this.donsService.getAllDons().subscribe({
       next: (data) => {
+        console.log('✅ DonsListComponent - Data received:', data);
+        console.log('✅ DonsListComponent - Data count:', data.length);
         this.allDons = data;
         this.filteredDons = data;
         this.loading = false;
+        console.log('✅ DonsListComponent - filteredDons:', this.filteredDons);
       },
       error: (err) => {
         this.error = 'Erreur lors du chargement des dons. Vérifiez que l\'API Gateway et ms-dons sont en cours d\'exécution.';
-        console.error('API Error:', err);
+        console.error('❌ DonsListComponent - API Error:', err);
         this.loading = false;
       }
     });
@@ -427,10 +432,10 @@ export class DonsListComponent implements OnInit {
 
   applyFilters(): void {
     this.filteredDons = this.allDons.filter(don => {
-      const typeMatch = !this.selectedType || don.typeDon.nom === this.selectedType;
-      const statutMatch = !this.selectedStatut || don.statutDon.nom === this.selectedStatut;
+      const typeMatch = !this.selectedType || don.typeDon === this.selectedType;
+      const statutMatch = !this.selectedStatut || don.statut === this.selectedStatut;
       const searchMatch = !this.searchTerm || 
-        don.libelle.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        don.titre.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         don.description.toLowerCase().includes(this.searchTerm.toLowerCase());
       
       return typeMatch && statutMatch && searchMatch;

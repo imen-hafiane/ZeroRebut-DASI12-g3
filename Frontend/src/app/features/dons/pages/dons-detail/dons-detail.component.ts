@@ -27,9 +27,9 @@ import { Don } from '../../../../core/models/don.model';
         <!-- Don Header -->
         <div class="don-header">
           <div class="header-title">
-            <h1>{{ don.libelle }}</h1>
-            <span class="badge" [ngClass]="'badge-' + don.statutDon.nom.toLowerCase()">
-              {{ don.statutDon.nom }}
+            <h1>{{ don.titre }}</h1>
+            <span class="badge" [ngClass]="'badge-' + don.statut.toLowerCase()">
+              {{ don.statut }}
             </span>
           </div>
           <p class="description">{{ don.description }}</p>
@@ -42,12 +42,12 @@ import { Don } from '../../../../core/models/don.model';
             <h2>📦 Informations Générales</h2>
             <div class="detail-items">
               <div class="detail-item">
-                <span class="label">Libellé:</span>
-                <span class="value">{{ don.libelle }}</span>
+                <span class="label">Titre:</span>
+                <span class="value">{{ don.titre }}</span>
               </div>
               <div class="detail-item">
                 <span class="label">Type:</span>
-                <span class="value">{{ don.typeDon.nom }}</span>
+                <span class="value">{{ don.typeDon }}</span>
               </div>
               <div class="detail-item">
                 <span class="label">Quantité:</span>
@@ -56,8 +56,8 @@ import { Don } from '../../../../core/models/don.model';
               <div class="detail-item">
                 <span class="label">Statut:</span>
                 <span class="value">
-                  <span class="badge" [ngClass]="'badge-' + don.statutDon.nom.toLowerCase()">
-                    {{ don.statutDon.nom }}
+                  <span class="badge" [ngClass]="'badge-' + don.statut.toLowerCase()">
+                    {{ don.statut }}
                   </span>
                 </span>
               </div>
@@ -70,50 +70,26 @@ import { Don } from '../../../../core/models/don.model';
             <div class="detail-items">
               <div class="detail-item">
                 <span class="label">Nom:</span>
-                <span class="value">{{ don.donateur.nom }}</span>
+                <span class="value">{{ don.donateurNom }}</span>
               </div>
-              <div class="detail-item">
-                <span class="label">Email:</span>
-                <span class="value">
-                  <a [href]="'mailto:' + don.donateur.email">{{ don.donateur.email }}</a>
-                </span>
-              </div>
-              <div class="detail-item" *ngIf="don.donateur.telephone">
-                <span class="label">Téléphone:</span>
-                <span class="value">
-                  <a [href]="'tel:' + don.donateur.telephone">{{ don.donateur.telephone }}</a>
-                </span>
-              </div>
-              <div class="detail-item" *ngIf="don.donateur.adresse">
-                <span class="label">Adresse:</span>
-                <span class="value">{{ don.donateur.adresse }}</span>
+              <div class="detail-item" *ngIf="don.adresseCollecte">
+                <span class="label">Adresse Collecte:</span>
+                <span class="value">{{ don.adresseCollecte }}</span>
               </div>
             </div>
           </div>
 
-          <!-- Beneficiary Information -->
-          <div class="detail-section" *ngIf="don.beneficiaire">
-            <h2>🎯 Informations du Bénéficiaire</h2>
+          <!-- Reservation Information -->
+          <div class="detail-section" *ngIf="don.reserveParNom">
+            <h2>🎯 Informations de Réservation</h2>
             <div class="detail-items">
               <div class="detail-item">
-                <span class="label">Nom:</span>
-                <span class="value">{{ don.beneficiaire.nom }}</span>
+                <span class="label">Réservé par:</span>
+                <span class="value">{{ don.reserveParNom }}</span>
               </div>
-              <div class="detail-item">
-                <span class="label">Email:</span>
-                <span class="value">
-                  <a [href]="'mailto:' + don.beneficiaire.email">{{ don.beneficiaire.email }}</a>
-                </span>
-              </div>
-              <div class="detail-item" *ngIf="don.beneficiaire.telephone">
-                <span class="label">Téléphone:</span>
-                <span class="value">
-                  <a [href]="'tel:' + don.beneficiaire.telephone">{{ don.beneficiaire.telephone }}</a>
-                </span>
-              </div>
-              <div class="detail-item" *ngIf="don.beneficiaire.adresse">
-                <span class="label">Adresse:</span>
-                <span class="value">{{ don.beneficiaire.adresse }}</span>
+              <div class="detail-item" *ngIf="don.dateReservation">
+                <span class="label">Date de Réservation:</span>
+                <span class="value">{{ don.dateReservation | date:'medium' }}</span>
               </div>
             </div>
           </div>
@@ -126,9 +102,9 @@ import { Don } from '../../../../core/models/don.model';
                 <span class="label">Créé le:</span>
                 <span class="value">{{ don.dateCreation | date:'medium' }}</span>
               </div>
-              <div class="detail-item" *ngIf="don.dateModification">
-                <span class="label">Modifié le:</span>
-                <span class="value">{{ don.dateModification | date:'medium' }}</span>
+              <div class="detail-item" *ngIf="don.dateExpiration">
+                <span class="label">Expires le:</span>
+                <span class="value">{{ don.dateExpiration | date:'medium' }}</span>
               </div>
             </div>
           </div>

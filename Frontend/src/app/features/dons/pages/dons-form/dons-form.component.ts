@@ -149,7 +149,7 @@ import { Don, TYPES_DON, STATUTS_DON } from '../../../../core/models/don.model';
               type="tel" 
               id="donateur-phone" 
               formControlName="donateurTelephone"
-              placeholder="+33 6 12 34 56 78"
+              placeholder="+216 92 123 456"
               class="form-control"
             />
           </div>
@@ -198,7 +198,7 @@ import { Don, TYPES_DON, STATUTS_DON } from '../../../../core/models/don.model';
               type="tel" 
               id="beneficiaire-phone" 
               formControlName="beneficiaireTelephone"
-              placeholder="+33 6 98 76 54 32"
+              placeholder="+216 95 987 654"
               class="form-control"
             />
           </div>
@@ -398,8 +398,10 @@ export class DonsFormComponent implements OnInit {
     this.route.params.subscribe(params => {
       if (params['id']) {
         this.isEditMode = true;
-        this.donId = params['id'];
-        this.loadDon(this.donId);
+        this.donId = +params['id'];
+        if (this.donId) {
+          this.loadDon(this.donId);
+        }
       }
     });
   }
@@ -427,20 +429,20 @@ export class DonsFormComponent implements OnInit {
     this.donsService.getDonById(id).subscribe({
       next: (don) => {
         this.donForm.patchValue({
-          libelle: don.libelle,
+          libelle: don.titre,
           description: don.description,
-          typeDon: don.typeDon.nom,
-          statutDon: don.statutDon.nom,
+          typeDon: don.typeDon,
+          statutDon: don.statut,
           quantite: don.quantite,
           unite: don.unite,
-          donateurNom: don.donateur.nom,
-          donateurEmail: don.donateur.email,
-          donateurTelephone: don.donateur.telephone || '',
-          donateurAdresse: don.donateur.adresse || '',
-          beneficiaireNom: don.beneficiaire?.nom || '',
-          beneficiaireEmail: don.beneficiaire?.email || '',
-          beneficiaireTelephone: don.beneficiaire?.telephone || '',
-          beneficiaireAdresse: don.beneficiaire?.adresse || ''
+          donateurNom: don.donateurNom,
+          donateurEmail: '',
+          donateurTelephone: '',
+          donateurAdresse: don.adresseCollecte || '',
+          beneficiaireNom: don.reserveParNom || '',
+          beneficiaireEmail: '',
+          beneficiaireTelephone: '',
+          beneficiaireAdresse: ''
         });
       },
       error: (err) => {
@@ -458,24 +460,15 @@ export class DonsFormComponent implements OnInit {
 
     const formValue = this.donForm.value;
     const don: Don = {
-      libelle: formValue.libelle,
+      titre: formValue.libelle,
       description: formValue.description,
-      typeDon: { nom: formValue.typeDon },
-      statutDon: { nom: formValue.statutDon },
+      typeDon: formValue.typeDon,
+      statut: formValue.statutDon,
       quantite: formValue.quantite,
       unite: formValue.unite,
-      donateur: {
-        nom: formValue.donateurNom,
-        email: formValue.donateurEmail,
-        telephone: formValue.donateurTelephone,
-        adresse: formValue.donateurAdresse
-      },
-      beneficiaire: formValue.beneficiaireEmail ? {
-        nom: formValue.beneficiaireNom,
-        email: formValue.beneficiaireEmail,
-        telephone: formValue.beneficiaireTelephone,
-        adresse: formValue.beneficiaireAdresse
-      } : undefined
+      donateurNom: formValue.donateurNom,
+      adresseCollecte: formValue.donateurAdresse,
+      reserveParNom: formValue.beneficiaireNom || undefined
     };
 
     const request = this.isEditMode && this.donId

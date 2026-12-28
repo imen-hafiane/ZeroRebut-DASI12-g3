@@ -1,15 +1,19 @@
 export interface Don {
   id?: number;
-  libelle: string;
+  titre: string;
   description: string;
-  typeDon: TypeDon;
-  statutDon: StatutDon;
+  typeDon: string;
+  statut: string;
   quantite: number;
   unite: string;
-  donateur: Personne;
-  beneficiaire?: Personne;
+  donateurId?: number;
+  donateurNom: string;
+  adresseCollecte?: string;
   dateCreation?: string;
-  dateModification?: string;
+  dateExpiration?: string;
+  dateReservation?: string;
+  reserveParId?: number;
+  reserveParNom?: string;
 }
 
 export interface TypeDon {
@@ -40,6 +44,7 @@ export const TYPES_DON = [
 export const STATUTS_DON = [
   { id: 1, nom: 'DISPONIBLE' },
   { id: 2, nom: 'RESERVE' },
-  { id: 3, nom: 'LIVRE' },
-  { id: 4, nom: 'ANNULE' }
+  { id: 3, nom: 'COLLECTE' },
+  { id: 4, nom: 'DISTRIBUE' },
+  { id: 5, nom: 'ANNULE' }
 ];

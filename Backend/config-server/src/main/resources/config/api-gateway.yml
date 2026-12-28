@@ -1,6 +1,6 @@
-# API Gateway : point d'entrée unique (http://localhost:8080)
+# API Gateway : point d'entrée unique (http://localhost:8090)
 server:
-  port: 8080
+  port: 8090
 
 spring:
   cloud:
@@ -38,7 +38,8 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowed-origins: "http://localhost:4200"
+            allowed-origins: "*"
             allowed-methods: "*"
             allowed-headers: "*"
-            allow-credentials: true
+            allow-credentials: false
+            max-age: 3600

@@ -3,6 +3,11 @@ spring:
     name: ms-dons
   config:
     import: optional:configserver:http://${CONFIG_HOST:localhost}:8888
+  http:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 eureka:
   client:
@@ -16,3 +21,10 @@ management:
     web:
       exposure:
         include: health,info
+
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true

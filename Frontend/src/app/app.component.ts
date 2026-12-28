@@ -26,8 +26,7 @@ import { NavbarComponent } from './shared/components/navbar/navbar.component';
       flex: 1;
       padding: 20px;
     }
-  `],
-  standalone: true
+  `]
 })
 export class AppComponent {
   title = 'ZeroRebut - Gestion des Dons';
