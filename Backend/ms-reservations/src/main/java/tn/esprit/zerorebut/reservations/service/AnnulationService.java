@@ -98,8 +98,10 @@ public class AnnulationService {
 
         // MS5 n'a préparé une collecte que si la réservation était confirmée
         if (reservation.getStatut() == StatutReservation.CONFIRMEE) {
-            evenements.publishEvent(
-                    new ReservationAnnulee(reservation.getIdReservation()));
+            evenements.publishEvent(new ReservationAnnulee(
+                    reservation.getIdReservation(),
+                    reservation.getIdClient(),
+                    reservation.getIdCommercant()));
         }
 
         reservation.setAnnulation(annulationEnregistree);

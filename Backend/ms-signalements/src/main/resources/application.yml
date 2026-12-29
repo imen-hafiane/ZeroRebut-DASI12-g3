@@ -23,7 +23,7 @@ spring:
 
 signalements:
   rabbitmq:
-    enabled: ${SIGNALEMENTS_RABBITMQ_ENABLED:false}
+    enabled: ${SIGNALEMENTS_RABBITMQ_ENABLED:true}
 
 management:
   health:

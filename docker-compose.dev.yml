@@ -10,6 +10,15 @@ services:
       - "15672:15672"   # Interface web : http://localhost:15672 (guest / guest)
     restart: unless-stopped
 
+  mongodb:
+    image: mongo:7
+    container_name: zerorebut-mongodb
+    ports:
+      - "27017:27017"   # Base db_notifications (MS7)
+    volumes:
+      - mongodb-data:/data/db
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:25.0.6
     container_name: zerorebut-keycloak
@@ -23,3 +32,6 @@ services:
       - ./infra/keycloak:/opt/keycloak/data/import
       - ./infra/keycloak-themes/zerorebut:/opt/keycloak/themes/zerorebut
     restart: unless-stopped
+
+volumes:
+  mongodb-data:

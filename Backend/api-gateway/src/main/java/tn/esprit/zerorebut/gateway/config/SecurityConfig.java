@@ -87,7 +87,9 @@ public class SecurityConfig {
                         .authenticated()
 
                         // MS7 · Notifications et historique
-                        .pathMatchers("/api/notifications/**", "/api/historique/**")
+                        .pathMatchers("/api/historique/**")
+                        .hasRole("ADMIN")
+                        .pathMatchers("/api/notifications/**")
                         .authenticated()
 
                         .anyExchange().authenticated()

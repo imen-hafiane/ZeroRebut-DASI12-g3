@@ -141,7 +141,8 @@ public class DonService {
     /** Prévient MS5 que la collecte prévue n'aura pas lieu. */
     private void annulerAttribution(Don don) {
         if (don.getIdAttributionDon() != null) {
-            evenements.publishEvent(new AttributionDonAnnulee(don.getIdAttributionDon()));
+            evenements.publishEvent(new AttributionDonAnnulee(
+                    don.getIdAttributionDon(), don.getId(), don.getReserveParId(), don.getDonateurId()));
             don.setIdAttributionDon(null);
         }
     }
@@ -154,11 +155,11 @@ public class DonService {
             throw new IllegalStateException("Ce don n'est pas réservé");
         }
 
+        annulerAttribution(don);
         don.setStatut(StatutDon.DISPONIBLE);
         don.setReserveParId(null);
         don.setReserveParNom(null);
         don.setDateReservation(null);
-        annulerAttribution(don);
         
         Don updatedDon = donRepository.save(don);
         return donMapper.toDTO(updatedDon);

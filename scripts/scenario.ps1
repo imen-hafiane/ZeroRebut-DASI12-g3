@@ -47,7 +47,7 @@ function Connecter([string]$utilisateur) {
 }
 
 Write-Host '1. Services inscrits dans Eureka'
-$attendus = 'API-GATEWAY','MS-STOCKS','MS-OFFRES','MS-RESERVATIONS','MS-DONS','MS-COLLECTE','MS-SIGNALEMENTS'
+$attendus = 'API-GATEWAY','MS-STOCKS','MS-OFFRES','MS-RESERVATIONS','MS-DONS','MS-COLLECTE','MS-SIGNALEMENTS','MS-NOTIFICATIONS'
 $manquants = $attendus
 for ($i = 0; $i -lt 30 -and $manquants; $i++) {
     try {
@@ -63,7 +63,7 @@ Verifier 'tous les services sont inscrits' $true
 for ($i = 0; $i -lt 20; $i++) { if ((Appeler GET '/api/offres').Statut -eq 200) { break }; Start-Sleep -Seconds 4 }
 
 Write-Host '2. Keycloak'
-$commercant = Connecter 'commercant'; $client = Connecter 'consommateur'; $association = Connecter 'association'
+$commercant = Connecter 'commercant'; $client = Connecter 'consommateur'; $association = Connecter 'association'; $admin = Connecter 'admin'
 foreach ($u in @(@('commercant', $commercant, 'COMMERCANT'), @('consommateur', $client, 'CONSOMMATEUR'), @('association', $association, 'ASSOCIATION'))) {
     Verifier "$($u[0]) : identifiant et role dans le jeton" ([bool]$u[1].Id -and $u[1].Roles -contains $u[2]) "id=$($u[1].Id) roles=$($u[1].Roles -join ',')"
 }
@@ -147,6 +147,21 @@ Verifier 'ms-collecte connait deja le beneficiaire du don (409 pour un autre)' (
 $collecte.idBeneficiaire = $association.Id
 $r = Appeler POST '/api/collectes' $association.Jeton $collecte
 Verifier "l'association planifie sa collecte" ($r.Statut -eq 201 -and $r.Corps.statut -eq 'PLANIFIEE') $r.Texte
+
+Write-Host '8. Notifications : tous les services -> ms-notifications (RabbitMQ + MongoDB)'
+$types = @()
+for ($i = 0; $i -lt 5; $i++) {
+    Start-Sleep -Seconds 2
+    $types = @((Appeler GET '/api/notifications?taille=50' $client.Jeton).Corps.contenu | Where-Object { $_.message -match "n. $idReservation( |$)" } | ForEach-Object { $_.type })
+    if ($types -contains 'ReservationAnnulee') { break }
+}
+Verifier 'le client est prevenu de la confirmation et de son annulation' ($types -contains 'ReservationConfirmee' -and $types -contains 'ReservationAnnulee') "recu : $($types -join ', ')"
+$r = Appeler GET '/api/notifications/non-lues/nombre' $association.Jeton
+Verifier "l'association a des notifications non lues" ($r.Corps.nombre -gt 0) $r.Texte
+$r = Appeler GET '/api/historique' $client.Jeton
+Verifier "l'historique est refuse a un client : 403" ($r.Statut -eq 403) $r.Texte
+$r = Appeler GET '/api/historique' $admin.Jeton
+Verifier "l'historique est visible par l'admin" ($r.Corps.total -gt 0) $r.Texte
 
 if ($script:echecs) { Write-Host "`n$($script:echecs) verification(s) en echec" -ForegroundColor Red } else { Write-Host "`nTout fonctionne." -ForegroundColor Green }
 exit $script:echecs

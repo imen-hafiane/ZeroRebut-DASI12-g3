@@ -1,4 +1,4 @@
-# MS7 · Notifications et historique (microservice commun)
+# MS7 · Notifications et historique (NestJS + MongoDB, lit ce fichier au démarrage)
 server:
   port: 8087
 

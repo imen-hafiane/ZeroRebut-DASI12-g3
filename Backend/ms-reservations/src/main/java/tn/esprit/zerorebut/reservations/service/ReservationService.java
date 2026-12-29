@@ -172,7 +172,10 @@ public class ReservationService {
         reservationRepository.delete(reservation);
 
         if (reservation.getStatut() == StatutReservation.CONFIRMEE) {
-            evenements.publishEvent(new ReservationAnnulee(id));
+            evenements.publishEvent(new ReservationAnnulee(
+                    id,
+                    reservation.getIdClient(),
+                    reservation.getIdCommercant()));
         }
 
         // Une réservation expirée a déjà rendu ses paniers

@@ -14,6 +14,11 @@ function Start-Microservice([string]$nom) {
     $commande = "`$Host.UI.RawUI.WindowTitle = '$nom'; & '$mvnw' -f '$pom' spring-boot:run"
     Start-Process powershell -ArgumentList '-NoExit', '-ExecutionPolicy', 'Bypass', '-Command', $commande
 }
+function Start-Notifications {
+    $dossier = Join-Path $backend 'ms-notifications'
+    $commande = "`$Host.UI.RawUI.WindowTitle = 'ms-notifications'; Set-Location '$dossier'; if (-not (Test-Path node_modules)) { npm.cmd ci }; npm.cmd start"
+    Start-Process powershell -ArgumentList '-NoExit', '-ExecutionPolicy', 'Bypass', '-Command', $commande
+}
 function Wait-Port([string]$nom, [int]$port) {
     Write-Host "Attente de $nom (port $port)..." -NoNewline
     for ($i = 0; $i -lt 150; $i++) {
@@ -24,7 +29,7 @@ function Wait-Port([string]$nom, [int]$port) {
     exit 1
 }
 
-$prerequis = [ordered]@{ 'MySQL' = 3306; 'RabbitMQ' = 5672; 'Keycloak' = 8180 }
+$prerequis = [ordered]@{ 'MySQL' = 3306; 'RabbitMQ' = 5672; 'MongoDB' = 27017; 'Keycloak' = 8180 }
 foreach ($p in $prerequis.GetEnumerator()) {
     if (-not (Test-Port $p.Value)) {
         Write-Host "$($p.Key) ne repond pas sur le port $($p.Value) : demarre-le d'abord." -ForegroundColor Red
@@ -34,6 +39,12 @@ foreach ($p in $prerequis.GetEnumerator()) {
 
 Start-Microservice 'config-server'; Wait-Port 'config-server' 8888
 Start-Microservice 'eureka-server'; Wait-Port 'eureka-server' 8761
+if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+    Write-Host 'Node.js est absent (version 20.19 ou plus) : installe-le depuis https://nodejs.org' -ForegroundColor Red
+    exit 1
+}
+# En premier : sa file RabbitMQ doit exister avant les premiers evenements
+Start-Notifications; Wait-Port 'ms-notifications' 8087
 $ports = [ordered]@{
     'ms-stocks' = 8081; 'ms-offres' = 8082; 'ms-reservations' = 8083; 'ms-dons' = 8084
     'ms-collecte' = 8085; 'ms-signalements' = 8086; 'api-gateway' = 8090
