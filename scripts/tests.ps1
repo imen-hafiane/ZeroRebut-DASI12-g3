@@ -17,6 +17,8 @@ foreach ($s in $services) {
         $echecs++
         Write-Host "ECHEC  journal : $log" -ForegroundColor Red
         Select-String -Path $log -Pattern '^\[ERROR\]' | Select-Object -First 5 | ForEach-Object { Write-Host "    $($_.Line)" }
+        # La vraie cause d'un contexte Spring qui ne demarre pas est dans les lignes 'Caused by'
+        Select-String -Path $log -Pattern '^Caused by:' | Select-Object -Last 3 | ForEach-Object { Write-Host "    $($_.Line)" -ForegroundColor Yellow }
     }
 }
 Write-Host "`n$echecs service(s) en echec"

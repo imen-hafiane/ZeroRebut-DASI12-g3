@@ -3,6 +3,7 @@ package tn.esprit.zerorebut.offres.web;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -22,7 +23,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ProprietaireInterceptor implements HandlerInterceptor {
 
-    private final OffreService offreService;
+    /**
+     * Résolu à la première requête : OffreService dépend d'un client Feign, qui a lui-même besoin
+     * de la configuration MVC. L'injecter directement ici créerait un cycle au démarrage.
+     */
+    private final ObjectProvider<OffreService> offreService;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
@@ -34,7 +39,7 @@ public class ProprietaireInterceptor implements HandlerInterceptor {
         Object variables = request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
         if (variables instanceof Map<?, ?> chemin && chemin.get("id") instanceof String id
                 && id.matches("\\d{1,18}")
-                && !utilisateur.equals(offreService.obtenir(Long.valueOf(id)).idCommercant())) {
+                && !utilisateur.equals(offreService.getObject().obtenir(Long.valueOf(id)).idCommercant())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Accès refusé : ressource d'un autre commerçant");
         }
         return true;
