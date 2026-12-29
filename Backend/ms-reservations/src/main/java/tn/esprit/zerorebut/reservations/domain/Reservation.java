@@ -23,6 +23,10 @@ public class Reservation {
 
     private Long idOffre;
 
+    // Commerçant de l'offre, renseigné par MS2 au moment de la réservation
+    @Column(length = 64)
+    private String idCommercant;
+
     private Integer quantite;
 
     private LocalDateTime dateReservation;

@@ -31,29 +31,22 @@ public class ReservationController {
     @PostMapping
     public ResponseEntity<?> creerReservation(
             @RequestBody(required = false) Reservation reservation) {
-        try {
-            if (reservation == null) {
-                throw new IllegalArgumentException(
-                        "Les informations de réservation sont obligatoires");
-            }
-
-            Reservation nouvelleReservation =
-                    reservationService.creerReservation(reservation);
-
-            return ResponseEntity.status(HttpStatus.CREATED)
-                    .body(nouvelleReservation);
-
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage()));
+        if (reservation == null) {
+            throw new IllegalArgumentException(
+                    "Les informations de réservation sont obligatoires");
         }
+
+        Reservation nouvelleReservation =
+                reservationService.creerReservation(reservation);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(nouvelleReservation);
     }
 
     // Afficher les réservations d'un client
     @GetMapping
     public ResponseEntity<?> afficherReservations(
             @RequestParam String clientId) {
-
         if (clientId.isBlank()) {
             return ResponseEntity.badRequest().body(
                     Map.of("message",
@@ -71,36 +64,16 @@ public class ReservationController {
     @PutMapping("/{id}/confirmer")
     public ResponseEntity<?> confirmerReservation(
             @PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(
-                    reservationService.confirmerReservation(id));
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage()));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-                    Map.of("message", e.getMessage()));
-        }
+        return ResponseEntity.ok(
+                reservationService.confirmerReservation(id));
     }
 
     // Expirer une réservation
     @PutMapping("/{id}/expirer")
     public ResponseEntity<?> expirerReservation(
             @PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(
-                    reservationService.expirerReservation(id));
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage()));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-                    Map.of("message", e.getMessage()));
-        }
+        return ResponseEntity.ok(
+                reservationService.expirerReservation(id));
     }
 
     // Annuler une réservation
@@ -108,47 +81,26 @@ public class ReservationController {
     public ResponseEntity<?> annulerReservation(
             @PathVariable Long id,
             @RequestBody(required = false) AnnulationRequest request) {
-        try {
-            if (request == null) {
-                throw new IllegalArgumentException(
-                        "Les informations d'annulation sont obligatoires");
-            }
-
-            Annulation annulation =
-                    annulationService.annulerReservation(
-                            id,
-                            request.motif(),
-                            request.annulePar());
-
-            return ResponseEntity.ok(annulation);
-
-        } catch (IllegalStateException
-                 | IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage()));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-                    Map.of("message", e.getMessage()));
+        if (request == null) {
+            throw new IllegalArgumentException(
+                    "Les informations d'annulation sont obligatoires");
         }
+
+        Annulation annulation =
+                annulationService.annulerReservation(
+                        id,
+                        request.motif(),
+                        request.annulePar());
+
+        return ResponseEntity.ok(annulation);
     }
 
     // Supprimer une réservation
     @DeleteMapping("/{id}")
     public ResponseEntity<?> supprimerReservation(
             @PathVariable Long id) {
-        try {
-            reservationService.supprimerReservation(id);
-            return ResponseEntity.noContent().build();
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message", e.getMessage()));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-                    Map.of("message", e.getMessage()));
-        }
+        reservationService.supprimerReservation(id);
+        return ResponseEntity.noContent().build();
     }
 
     // Données nécessaires pour enregistrer une annulation

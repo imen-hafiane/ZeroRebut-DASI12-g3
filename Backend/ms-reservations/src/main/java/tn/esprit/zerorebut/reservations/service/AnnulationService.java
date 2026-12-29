@@ -6,7 +6,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import tn.esprit.zerorebut.reservations.domain.Annulation;
 import tn.esprit.zerorebut.reservations.domain.Reservation;
+import tn.esprit.zerorebut.reservations.domain.StatutCommande;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
+import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
 import tn.esprit.zerorebut.reservations.repository.AnnulationRepository;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
@@ -18,12 +20,15 @@ public class AnnulationService {
 
     private final AnnulationRepository annulationRepository;
     private final ReservationRepository reservationRepository;
+    private final PaniersService paniersService;
 
     public AnnulationService(
             AnnulationRepository annulationRepository,
-            ReservationRepository reservationRepository) {
+            ReservationRepository reservationRepository,
+            PaniersService paniersService) {
         this.annulationRepository = annulationRepository;
         this.reservationRepository = reservationRepository;
+        this.paniersService = paniersService;
     }
 
     // Annuler une réservation
@@ -39,8 +44,8 @@ public class AnnulationService {
         }
 
         Reservation reservation = reservationRepository
-                .findById(reservationId)
-                .orElseThrow(() -> new RuntimeException(
+                .findByIdReservation(reservationId)
+                .orElseThrow(() -> new RessourceIntrouvableException(
                         "Réservation introuvable"));
 
         if (reservation.getStatut() == StatutReservation.ANNULEE
@@ -59,6 +64,13 @@ public class AnnulationService {
                 != StatutReservation.CONFIRMEE) {
             throw new IllegalStateException(
                     "Cette réservation ne peut pas être annulée");
+        }
+
+        // Paniers déjà payés et remis : ils ne doivent pas revenir en vente
+        if (reservation.getCommandes().stream()
+                .anyMatch(c -> c.getStatut() == StatutCommande.TERMINEE)) {
+            throw new IllegalStateException(
+                    "Impossible d'annuler une réservation dont une commande est terminée");
         }
 
         if (motif == null || motif.isBlank()) {
@@ -83,6 +95,8 @@ public class AnnulationService {
         reservation.setStatut(StatutReservation.ANNULEE);
 
         reservationRepository.save(reservation);
+        paniersService.liberer(
+                reservation.getIdOffre(), reservation.getQuantite());
 
         return annulationEnregistree;
     }
@@ -95,7 +109,7 @@ public class AnnulationService {
     // Rechercher une annulation par ID
     public Annulation rechercherAnnulation(Long id) {
         return annulationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new RessourceIntrouvableException(
                         "Annulation introuvable"));
     }
 }

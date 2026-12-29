@@ -4,3 +4,13 @@ spring:
     name: ms-reservations
   config:
     import: configserver:http://${CONFIG_HOST:localhost}:8888
+  jpa:
+    # Le contrôle d'accès et le service relisent chacun la base (verrou fiable)
+    open-in-view: false
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 4000

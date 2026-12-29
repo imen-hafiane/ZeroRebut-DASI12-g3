@@ -9,6 +9,7 @@ import tn.esprit.zerorebut.reservations.domain.Reservation;
 import tn.esprit.zerorebut.reservations.domain.StatutCommande;
 import tn.esprit.zerorebut.reservations.domain.StatutPaiement;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
+import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
 import tn.esprit.zerorebut.reservations.repository.CommandeRepository;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
@@ -59,7 +60,7 @@ public class CommandeService {
 
         Reservation reservation = reservationRepository
                 .findById(reservationId)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new RessourceIntrouvableException(
                         "Réservation introuvable"));
 
         if (reservation.getStatut() != StatutReservation.CONFIRMEE) {
@@ -67,6 +68,8 @@ public class CommandeService {
                     "Seule une réservation confirmée peut générer une commande");
         }
 
+        // Identifiant généré par la base : ne jamais le reprendre de la requête
+        commande.setIdCommande(null);
         commande.setNumeroCommande(
                 commande.getNumeroCommande().trim());
 
@@ -88,7 +91,7 @@ public class CommandeService {
     // Rechercher une commande par ID
     public Commande rechercherCommande(Long id) {
         return commandeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new RessourceIntrouvableException(
                         "Commande introuvable"));
     }
 

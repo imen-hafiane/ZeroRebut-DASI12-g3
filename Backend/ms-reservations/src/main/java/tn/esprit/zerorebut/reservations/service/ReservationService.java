@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import tn.esprit.zerorebut.reservations.domain.Reservation;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
+import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
 import java.time.LocalDateTime;
@@ -15,13 +16,17 @@ import java.util.List;
 public class ReservationService {
 
     private final ReservationRepository reservationRepository;
+    private final PaniersService paniersService;
 
     public ReservationService(
-            ReservationRepository reservationRepository) {
+            ReservationRepository reservationRepository,
+            PaniersService paniersService) {
         this.reservationRepository = reservationRepository;
+        this.paniersService = paniersService;
     }
 
-    // Créer une réservation
+    // Créer une réservation et retirer les paniers de l'offre (MS2)
+    @Transactional
     public Reservation creerReservation(Reservation reservation) {
 
         if (reservation == null) {
@@ -46,6 +51,11 @@ public class ReservationService {
                     "L'identifiant de l'offre est obligatoire");
         }
 
+        // Champs gérés par le serveur : ne jamais les reprendre de la requête
+        reservation.setIdReservation(null);
+        reservation.setAnnulation(null);
+        reservation.setIdCommercant(null);
+
         reservation.setIdClient(reservation.getIdClient().trim());
 
         if (reservation.getDateReservation() == null) {
@@ -55,7 +65,13 @@ public class ReservationService {
         reservation.setDateExpiration(null);
         reservation.setStatut(StatutReservation.EN_ATTENTE);
 
-        return reservationRepository.save(reservation);
+        // MS2 est appelé en dernier : s'il refuse, l'enregistrement est annulé
+        Reservation enregistree = reservationRepository.save(reservation);
+        enregistree.setIdCommercant(paniersService
+                .reserver(enregistree.getIdOffre(), enregistree.getQuantite())
+                .idCommercant());
+
+        return enregistree;
     }
 
     // Afficher toutes les réservations
@@ -72,7 +88,13 @@ public class ReservationService {
     // Rechercher une réservation par ID
     public Reservation rechercherReservation(Long id) {
         return reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new RessourceIntrouvableException(
+                        "Réservation introuvable"));
+    }
+
+    private Reservation verrouillerReservation(Long id) {
+        return reservationRepository.findByIdReservation(id)
+                .orElseThrow(() -> new RessourceIntrouvableException(
                         "Réservation introuvable"));
     }
 
@@ -80,7 +102,7 @@ public class ReservationService {
     @Transactional
     public Reservation confirmerReservation(Long id) {
 
-        Reservation reservation = rechercherReservation(id);
+        Reservation reservation = verrouillerReservation(id);
 
         if (reservation.getStatut() != StatutReservation.EN_ATTENTE) {
             throw new IllegalStateException(
@@ -96,7 +118,7 @@ public class ReservationService {
     @Transactional
     public Reservation expirerReservation(Long id) {
 
-        Reservation reservation = rechercherReservation(id);
+        Reservation reservation = verrouillerReservation(id);
 
         if (reservation.getStatut() != StatutReservation.EN_ATTENTE) {
             throw new IllegalStateException(
@@ -106,14 +128,18 @@ public class ReservationService {
         reservation.setStatut(StatutReservation.EXPIREE);
         reservation.setDateExpiration(LocalDateTime.now());
 
-        return reservationRepository.save(reservation);
+        Reservation enregistree = reservationRepository.save(reservation);
+        paniersService.liberer(
+                reservation.getIdOffre(), reservation.getQuantite());
+
+        return enregistree;
     }
 
     // Supprimer une réservation
     @Transactional
     public void supprimerReservation(Long id) {
 
-        Reservation reservation = rechercherReservation(id);
+        Reservation reservation = verrouillerReservation(id);
 
         if (reservation.getAnnulation() != null
                 || !reservation.getCommandes().isEmpty()) {
@@ -123,5 +149,11 @@ public class ReservationService {
         }
 
         reservationRepository.delete(reservation);
+
+        // Une réservation expirée a déjà rendu ses paniers
+        if (reservation.getStatut() != StatutReservation.EXPIREE) {
+            paniersService.liberer(
+                    reservation.getIdOffre(), reservation.getQuantite());
+        }
     }
 }

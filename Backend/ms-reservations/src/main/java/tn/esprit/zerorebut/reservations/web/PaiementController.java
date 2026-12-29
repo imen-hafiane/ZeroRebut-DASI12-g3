@@ -10,7 +10,6 @@ import tn.esprit.zerorebut.reservations.domain.StatutPaiement;
 import tn.esprit.zerorebut.reservations.service.PaiementService;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/paiements")
@@ -32,14 +31,8 @@ public class PaiementController {
     @GetMapping("/{id}")
     public ResponseEntity<?> rechercherPaiement(
             @PathVariable Long id) {
-        try {
-            return ResponseEntity.ok(
-                    paiementService.rechercherPaiement(id));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", e.getMessage()));
-        }
+        return ResponseEntity.ok(
+                paiementService.rechercherPaiement(id));
     }
 
     // Modifier le statut d'un paiement
@@ -47,40 +40,17 @@ public class PaiementController {
     public ResponseEntity<?> modifierStatutPaiement(
             @PathVariable Long id,
             @RequestParam StatutPaiement statut) {
+        Paiement paiement =
+                paiementService.modifierStatutPaiement(id, statut);
 
-        try {
-            Paiement paiement =
-                    paiementService.modifierStatutPaiement(id, statut);
-
-            return ResponseEntity.ok(paiement);
-
-        } catch (IllegalStateException
-                 | IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", e.getMessage()));
-        }
+        return ResponseEntity.ok(paiement);
     }
 
     // Supprimer un paiement
     @DeleteMapping("/{id}")
     public ResponseEntity<?> supprimerPaiement(
             @PathVariable Long id) {
-
-        try {
-            paiementService.supprimerPaiement(id);
-            return ResponseEntity.noContent().build();
-
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(Map.of("message", e.getMessage()));
-
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", e.getMessage()));
-        }
+        paiementService.supprimerPaiement(id);
+        return ResponseEntity.noContent().build();
     }
 }

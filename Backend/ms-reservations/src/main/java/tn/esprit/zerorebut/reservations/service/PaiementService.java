@@ -9,6 +9,7 @@ import tn.esprit.zerorebut.reservations.domain.Paiement;
 import tn.esprit.zerorebut.reservations.domain.ModePaiement;
 import tn.esprit.zerorebut.reservations.domain.StatutCommande;
 import tn.esprit.zerorebut.reservations.domain.StatutPaiement;
+import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
 import tn.esprit.zerorebut.reservations.repository.CommandeRepository;
 import tn.esprit.zerorebut.reservations.repository.PaiementRepository;
 
@@ -37,7 +38,7 @@ public class PaiementService {
     // Rechercher un paiement par son ID
     public Paiement rechercherPaiement(Long id) {
         return paiementRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new RessourceIntrouvableException(
                         "Paiement introuvable"));
     }
 
@@ -99,7 +100,7 @@ public class PaiementService {
             ModePaiement mode) {
 
         Commande commande = commandeRepository.findById(commandeId)
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new RessourceIntrouvableException(
                         "Commande introuvable"));
 
         if (commande.getStatut() != StatutCommande.CONFIRMEE) {
