@@ -1,25 +1,255 @@
-# ZeroRebut-DASI12-g3 Plateforme anti-gaspillage alimentaire
+# 🎁 ZeroRebut - Plateforme de Gestion des Dons
 
-Projet AWD · Classe 4DAS-I12 · Groupe 3 · ESPRIT 2026-2027
+Une application web complète pour la gestion et le partage des dons alimentaires et non-alimentaires, développée avec **Angular** (Frontend) et **Spring Boot** (Backend microservices).
 
-## Description
-Plateforme en microservices qui met en relation commerçants, consommateurs et associations : paniers à prix réduits, dons alimentaires et récupération sécurisée par QR code.
+## 🏗️ Architecture
 
-## Équipe et microservices
-| Microservice | Port | Base |
-| MS1 · Stocks | 8081 | MySQL |
-| MS2 · Offres | 8082 | MySQL |
-| MS3 · Réservations | 8083 | MySQL |
-| MS4 · Dons | 8084 | MySQL |
-| MS5 · Collecte | 8085 | MySQL |
-| MS6 · Signalements | 8086 | MySQL |
-| MS7 · Notifications | 8087 | MongoDB |
+### Backend Microservices (Spring Boot)
+- **Config Server** (port 8888) - Configuration centralisée
+- **Eureka Server** (port 8761) - Service discovery
+- **API Gateway** (port 8080) - Routage des requêtes
+- **ms-dons** (port 8081) - Microservice de gestion des dons
 
-## Technologies
-Spring Boot · Spring Cloud Gateway · Eureka · Config Server · OpenFeign ·
-RabbitMQ · Keycloak · MySQL · MongoDB · Angular · Docker
+### Frontend (Angular 18)
+- **Port 4200** - Application web responsive
+- Interfacecomplet pour CRUD des dons
+- Filtrage avancé et recherche
+- Formulaires validés
+- Design modern et intuitif
 
-## Structure du dépôt
-- `Backend/` : microservices, gateway, eureka, config server
-- `Frontend/` : application Angular
-- `Documentation/` : présentation, diagrammes, dossier technique
+## 📋 Fonctionnalités
+
+✅ **Gestion Complète des Dons**
+- Créer, lire, modifier, supprimer des dons
+- Filtrer par type, statut, donateur, bénéficiaire
+- Recherche par libellé et description
+- Gestion des informations donateur et bénéficiaire
+
+✅ **API REST Complète**
+- 11 endpoints fonctionnels
+- Validation des données
+- Gestion centralisée des erreurs
+- Configuration flexible (H2 ou MySQL)
+
+✅ **Interface Utilisateur**
+- Navigation claire et intuitive
+- Pages : Accueil, Liste, Détail, Créer/Modifier
+- Filtres et recherche en temps réel
+- Responsive design (mobile, tablet, desktop)
+
+## 🚀 Démarrage Rapide
+
+### Prérequis
+- Node.js 18+ et npm
+- Java 17+
+- Maven
+- MySQL 8.0 (optionnel, H2 par défaut)
+
+### 1. Backend - Démarrer les services
+
+```bash
+# Terminal 1 - Config Server
+cd Backend/config-server
+mvn spring-boot:run
+
+# Terminal 2 - Eureka Server
+cd Backend/eureka-server
+mvn spring-boot:run
+
+# Terminal 3 - API Gateway
+cd Backend/api-gateway
+mvn spring-boot:run
+
+# Terminal 4 - ms-dons
+cd Backend/ms-dons
+mvn spring-boot:run
+```
+
+**Vérification**:
+- Config Server: http://localhost:8888
+- Eureka: http://localhost:8761
+- API Gateway: http://localhost:8080
+- ms-dons: http://localhost:8081/api/dons
+
+### 2. Frontend - Démarrer l'application Angular
+
+```bash
+cd Frontend
+
+# Installer les dépendances (première fois)
+npm install
+
+# Lancer le serveur de développement
+npm start
+# ou
+ng serve -o
+```
+
+L'application s'ouvrira automatiquement sur http://localhost:4200
+
+## 📂 Structure du Projet
+
+```
+ZeroRebut-DASI12-g3/
+├── Backend/
+│   ├── config-server/          # Configuration centralisée
+│   ├── eureka-server/          # Service discovery
+│   ├── api-gateway/            # API Gateway
+│   └── ms-dons/                # Microservice dons
+├── Frontend/
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── core/           # Services, models, interceptors
+│   │   │   ├── features/       # Pages des dons, home
+│   │   │   ├── shared/         # Navbar, composants réutilisables
+│   │   │   ├── app.component.ts
+│   │   │   ├── app.config.ts
+│   │   │   └── app.routes.ts
+│   │   ├── styles.css          # Styles globaux
+│   │   ├── index.html
+│   │   └── main.ts
+│   ├── angular.json
+│   ├── package.json
+│   └── tsconfig.json
+├── Documentation/              # Guides et documentation
+├── .gitignore
+└── README.md
+```
+
+## 🔗 Routes Principales
+
+| Route | Description |
+|-------|-----------|
+| `/` | Accueil |
+| `/dons` | Liste tous les dons |
+| `/dons/new` | Créer un nouveau don |
+| `/dons/:id` | Détail d'un don |
+| `/dons/:id/edit` | Modifier un don |
+
+## 📡 API Endpoints (ms-dons)
+
+```
+GET    /api/dons                          # Récupérer tous les dons
+GET    /api/dons/{id}                     # Récupérer un don par ID
+GET    /api/dons/statut/{statut}          # Filtrer par statut
+GET    /api/dons/type/{type}              # Filtrer par type
+GET    /api/dons/donateur/{email}         # Filtrer par donateur
+GET    /api/dons/beneficiaire/{email}     # Filtrer par bénéficiaire
+POST   /api/dons                          # Créer un don
+PUT    /api/dons/{id}                     # Modifier un don
+DELETE /api/dons/{id}                     # Supprimer un don
+```
+
+## 🛠️ Configuration
+
+### Frontend (src/app/core/interceptors/api.interceptor.ts)
+```typescript
+// URL de l'API Gateway
+const gatewayUrl = 'http://localhost:8080';
+```
+
+### Backend (config-server/src/main/resources/config/ms-dons.yml)
+```yaml
+# H2 (Développement)
+spring:
+  datasource:
+    url: jdbc:h2:mem:zerorebut_dons
+
+# MySQL (Production) - À activer si nécessaire
+# spring:
+#   datasource:
+#     url: jdbc:mysql://localhost:3306/zerorebut_dons
+```
+
+## 🗄️ Base de Données
+
+### H2 (Développement - Prêt à l'emploi)
+- Base de données en mémoire
+- Pré-chargée avec 5 dons de test
+- Console: http://localhost:8081/h2-console (après démarrage de ms-dons)
+
+### MySQL (Production - Optionnel)
+1. Créer la base: `CREATE DATABASE zerorebut_dons;`
+2. Mettre à jour ms-dons.yml avec les credentials
+3. Redémarrer ms-dons
+
+## 🧪 Tests
+
+### Tester l'API avec curl
+```bash
+# Récupérer tous les dons
+curl http://localhost:8080/api/dons
+
+# Créer un don
+curl -X POST http://localhost:8080/api/dons \
+  -H "Content-Type: application/json" \
+  -d '{...}'
+
+# Récupérer un don
+curl http://localhost:8080/api/dons/1
+```
+
+### Avec Postman
+- Importez la collection: `Backend/ms-dons/postman-collection.json`
+- Testez les 20+ endpoints pré-configurés
+
+### Frontend
+```bash
+ng test     # Lancer les tests unitaires
+ng e2e      # Tests end-to-end
+```
+
+## 📚 Documentation
+
+Voir le dossier `Documentation/`:
+- `README-LANCEMENT.md` - Guide complet de démarrage
+- `QUICK-START.md` - Démarrage en 5 minutes
+- `ARCHITECTURE.md` - Diagrammes et architecture
+- `README.md` - Documentation du ms-dons
+
+## ⚙️ Troubleshooting
+
+| Problème | Solution |
+|----------|----------|
+| Port en utilisation | Changer le port ou tuer le processus |
+| Erreur CORS | Vérifier la configuration API Gateway |
+| Base de données vide | Vérifier data.sql, redémarrer ms-dons |
+| Angular ne démarre pas | `npm install`, vérifier Node.js 18+ |
+| API non accessible | Vérifier que Config Server et ms-dons sont en cours |
+
+## 🤝 Contribution
+
+1. Créer une branche feature: `git checkout -b feature/ma-feature`
+2. Committer: `git commit -m "feat: description"`
+3. Pousser: `git push origin feature/ma-feature`
+4. Créer une Pull Request
+
+## 📝 Commits
+
+Format standard:
+- `feat(ms-dons): nouvelle fonctionnalité`
+- `fix(frontend): correction du bug`
+- `docs(architecture): mise à jour documentation`
+- `refactor(service): restructuration du code`
+
+## 📄 Licence
+
+Ce projet est destiné à des fins éducatives (DASI12 - Esprit).
+
+## 👥 Équipe
+
+- **Frontend**: Développement Angular (dons)
+- **Backend ms-dons**: Microservice complet + 11 endpoints
+- **Infrastructure**: Config Server, Eureka, API Gateway
+- **Autres microservices**: Travail des autres membres
+
+## 📞 Support
+
+Pour plus d'informations, consulter:
+- `Documentation/README-LANCEMENT.md`
+- `Backend/ms-dons/README.md`
+- Code source avec comments détaillés
+
+---
+
+**🎉 Prêt à utiliser! Lancez `npm start` dans le Frontend et profitez de la plateforme ZeroRebut!**

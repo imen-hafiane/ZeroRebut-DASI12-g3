@@ -10,6 +10,11 @@ dist/
 .settings/
 .factorypath
 .env
+.env.local
 *.log
+hs_err_pid*.log
 HELP.md
 .mvn/wrapper/maven-wrapper.jar
+*.class
+github.txt
+github.md
