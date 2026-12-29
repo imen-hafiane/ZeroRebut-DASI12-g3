@@ -5,6 +5,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import tn.esprit.zerorebut.reservations.client.OffresClient.OffreDto;
 import tn.esprit.zerorebut.reservations.domain.Reservation;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
 import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
@@ -61,6 +62,7 @@ public class ReservationService {
         reservation.setIdReservation(null);
         reservation.setAnnulation(null);
         reservation.setIdCommercant(null);
+        reservation.setPrixUnitaire(null);
 
         reservation.setIdClient(reservation.getIdClient().trim());
 
@@ -73,9 +75,10 @@ public class ReservationService {
 
         // MS2 est appelé en dernier : s'il refuse, l'enregistrement est annulé
         Reservation enregistree = reservationRepository.save(reservation);
-        enregistree.setIdCommercant(paniersService
-                .reserver(enregistree.getIdOffre(), enregistree.getQuantite())
-                .idCommercant());
+        OffreDto offre = paniersService.reserver(
+                enregistree.getIdOffre(), enregistree.getQuantite());
+        enregistree.setIdCommercant(offre.idCommercant());
+        enregistree.setPrixUnitaire(offre.prixReduit());
 
         return enregistree;
     }

@@ -51,13 +51,6 @@ public class CommandeService {
                     "Le numéro de commande est obligatoire");
         }
 
-        if (commande.getMontantTotal() == null
-                || commande.getMontantTotal().compareTo(
-                BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "Le montant total doit être supérieur à zéro");
-        }
-
         Reservation reservation = reservationRepository
                 .findById(reservationId)
                 .orElseThrow(() -> new RessourceIntrouvableException(
@@ -67,6 +60,14 @@ public class CommandeService {
             throw new IllegalStateException(
                     "Seule une réservation confirmée peut générer une commande");
         }
+
+        // Montant calculé ici : celui envoyé par le client est ignoré
+        if (reservation.getPrixUnitaire() == null) {
+            throw new IllegalStateException(
+                    "Prix inconnu : cette réservation est à refaire");
+        }
+        commande.setMontantTotal(reservation.getPrixUnitaire()
+                .multiply(BigDecimal.valueOf(reservation.getQuantite())));
 
         // Identifiant généré par la base : ne jamais le reprendre de la requête
         commande.setIdCommande(null);

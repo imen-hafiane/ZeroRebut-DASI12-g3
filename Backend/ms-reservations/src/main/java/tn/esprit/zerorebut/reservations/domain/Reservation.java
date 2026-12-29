@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +27,10 @@ public class Reservation {
     // Commerçant de l'offre, renseigné par MS2 au moment de la réservation
     @Column(length = 64)
     private String idCommercant;
+
+    // Prix d'un panier fixé par MS2 au moment de la réservation
+    @Column(precision = 10, scale = 3)
+    private BigDecimal prixUnitaire;
 
     private Integer quantite;
 

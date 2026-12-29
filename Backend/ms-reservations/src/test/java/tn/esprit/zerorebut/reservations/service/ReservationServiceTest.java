@@ -13,6 +13,7 @@ import tn.esprit.zerorebut.reservations.domain.StatutReservation;
 import tn.esprit.zerorebut.reservations.messaging.ReservationConfirmee;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -41,11 +42,12 @@ class ReservationServiceTest {
     @Test
     void creerRetireLesPaniersEtRetientLeCommercant() {
         when(repository.save(any(Reservation.class))).thenAnswer(i -> i.getArgument(0));
-        when(paniers.reserver(7L, 2)).thenReturn(new OffreDto("commercant-1"));
+        when(paniers.reserver(7L, 2)).thenReturn(new OffreDto("commercant-1", new BigDecimal("4.500")));
 
         Reservation creee = service.creerReservation(reservation);
 
         assertThat(creee.getIdCommercant()).isEqualTo("commercant-1");
+        assertThat(creee.getPrixUnitaire()).isEqualByComparingTo("4.5");
         assertThat(creee.getStatut()).isEqualTo(StatutReservation.EN_ATTENTE);
     }
 
@@ -53,7 +55,7 @@ class ReservationServiceTest {
     void creerIgnoreLIdentifiantFourniParLeClient() {
         reservation.setIdReservation(99L);
         when(repository.save(any(Reservation.class))).thenAnswer(i -> i.getArgument(0));
-        when(paniers.reserver(7L, 2)).thenReturn(new OffreDto("commercant-1"));
+        when(paniers.reserver(7L, 2)).thenReturn(new OffreDto("commercant-1", new BigDecimal("4.500")));
 
         assertThat(service.creerReservation(reservation).getIdReservation()).isNull();
     }

@@ -17,6 +17,7 @@ public class Paiement {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idPaiement;
 
+    @Column(precision = 13, scale = 3)
     private BigDecimal montant;
 
     @Enumerated(EnumType.STRING)

@@ -22,6 +22,7 @@ public class Commande {
 
     private LocalDateTime dateCommande;
 
+    @Column(precision = 13, scale = 3)
     private BigDecimal montantTotal;
 
     @Enumerated(EnumType.STRING)
