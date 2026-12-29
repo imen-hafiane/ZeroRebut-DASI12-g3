@@ -37,7 +37,8 @@ public class StockReservationService {
             double quantite = (double) ligne.getQuantite() * nombrePaniers;
             try {
                 stockClient.reserverPourOffre(ligne.getIdProduit(), new ReservationStockRequest(
-                        quantite, reference(offre), "Publication de l'offre « " + offre.getTitre() + " »", AUTEUR));
+                        quantite, reference(offre), "Publication de l'offre « " + offre.getTitre() + " »", AUTEUR,
+                        offre.getIdCommercant()));
                 reservees.add(ligne);
                 log.info("MS1 : {} unité(s) du produit {} réservée(s) pour l'offre {}",
                         quantite, ligne.getIdProduit(), offre.getIdOffre());
@@ -81,7 +82,8 @@ public class StockReservationService {
     private RuntimeException traduire(FeignException e, Long idProduit) {
         return switch (e.status()) {
             case 404 -> new RegleMetierException("Le produit " + idProduit + " n'existe pas dans le stock (MS1)");
-            case 400, 409, 422 -> new RegleMetierException("Stock insuffisant dans MS1 pour le produit " + idProduit);
+            case 400, 409, 422 -> new RegleMetierException("Stock insuffisant dans MS1 pour le produit " + idProduit
+                    + ", lot bloqué ou produit d'un autre commerçant");
             default -> new ServiceIndisponibleException("Le service Stocks (MS1) est indisponible, réessayez plus tard", e);
         };
     }

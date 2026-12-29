@@ -59,13 +59,25 @@ public class DonController {
     }
 
     @PostMapping
-    public ResponseEntity<DonDTO> createDon(@Valid @RequestBody DonDTO donDTO) {
+    public ResponseEntity<DonDTO> createDon(
+            @Valid @RequestBody DonDTO donDTO,
+            @RequestHeader(value = "X-User-Id", required = false) String utilisateurId,
+            @RequestHeader(value = "X-User-Roles", defaultValue = "") String roles) {
+        // Un commerçant crée toujours le don à son nom
+        if (utilisateurId != null && !roles.contains("ROLE_ADMIN")) {
+            donDTO.setDonateurId(utilisateurId);
+        }
         DonDTO createdDon = donService.createDon(donDTO);
         return new ResponseEntity<>(createdDon, HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DonDTO> updateDon(@PathVariable Long id, @Valid @RequestBody DonDTO donDTO) {
+    public ResponseEntity<DonDTO> updateDon(
+            @PathVariable Long id,
+            @Valid @RequestBody DonDTO donDTO,
+            @RequestHeader(value = "X-User-Id", required = false) String utilisateurId,
+            @RequestHeader(value = "X-User-Roles", defaultValue = "") String roles) {
+        verifierDonateur(id, utilisateurId, roles);
         DonDTO updatedDon = donService.updateDon(id, donDTO);
         return ResponseEntity.ok(updatedDon);
     }
@@ -76,6 +88,9 @@ public class DonController {
             @RequestBody Map<String, Object> reservationData,
             @RequestHeader(value = "X-User-Id", required = false) String utilisateurId,
             @RequestHeader(value = "X-User-Roles", defaultValue = "") String roles) {
+        if (!estAssociation(roles)) {
+            verifierDonateur(id, utilisateurId, roles);
+        }
         // Une association réserve toujours pour elle-même
         String beneficiaireId = estAssociation(roles)
                 ? utilisateurId
@@ -90,12 +105,21 @@ public class DonController {
             @PathVariable Long id,
             @RequestHeader(value = "X-User-Id", required = false) String utilisateurId,
             @RequestHeader(value = "X-User-Roles", defaultValue = "") String roles) {
-        if (estAssociation(roles)
-                && !Objects.equals(utilisateurId, donService.getDonById(id).getReserveParId())) {
+        if (!estAssociation(roles)) {
+            verifierDonateur(id, utilisateurId, roles);
+        } else if (!Objects.equals(utilisateurId, donService.getDonById(id).getReserveParId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce don est réservé par un autre bénéficiaire");
         }
         DonDTO don = donService.annulerReservation(id);
         return ResponseEntity.ok(don);
+    }
+
+    /** Sans en-tête X-User-Id, l'appel ne vient pas de la gateway (appel interne ou test local). */
+    private void verifierDonateur(Long id, String utilisateurId, String roles) {
+        if (utilisateurId != null && !roles.contains("ROLE_ADMIN")
+                && !utilisateurId.equals(donService.getDonById(id).getDonateurId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce don appartient à un autre commerçant");
+        }
     }
 
     /** Rôles transmis par la gateway ; un commerçant ou un administrateur garde ses droits. */
@@ -105,7 +129,11 @@ public class DonController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Map<String, String>> deleteDon(@PathVariable Long id) {
+    public ResponseEntity<Map<String, String>> deleteDon(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String utilisateurId,
+            @RequestHeader(value = "X-User-Roles", defaultValue = "") String roles) {
+        verifierDonateur(id, utilisateurId, roles);
         donService.deleteDon(id);
         return ResponseEntity.ok(Map.of("message", "Don supprimé avec succès"));
     }

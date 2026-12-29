@@ -140,4 +140,17 @@ class StockControllerTest {
                 .andExpect(jsonPath("$.quantiteDisponible").value(7.0))
                 .andExpect(jsonPath("$.statut").value("RESERVE_OFFRE"));
     }
+
+    @Test
+    @DisplayName("DELETE d'un article d'un autre commerçant -> 403, du propriétaire -> 204")
+    void testDeleteReserveAuProprietaire() throws Exception {
+        when(stockService.findById(1L)).thenReturn(ArticleStockResponseDTO.builder().id(1L).idCommercant("c1").build());
+
+        mockMvc.perform(delete("/api/v1/stocks/1")
+                        .header("X-User-Id", "c2").header("X-User-Roles", "ROLE_COMMERCANT"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete("/api/v1/stocks/1")
+                        .header("X-User-Id", "c1").header("X-User-Roles", "ROLE_COMMERCANT"))
+                .andExpect(status().isNoContent());
+    }
 }

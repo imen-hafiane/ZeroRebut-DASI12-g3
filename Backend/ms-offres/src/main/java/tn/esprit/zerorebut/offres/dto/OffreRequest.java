@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 /** Création d'une offre (statut BROUILLON) avec son panier. */
 public record OffreRequest(
-        /* Temporaire : sera lu depuis le token Keycloak en S8 */
+        /* Remplacé par l'identifiant Keycloak quand un commerçant passe par la gateway */
         @NotBlank(message = "L'identifiant du commerçant est obligatoire")
         String idCommercant,
 
@@ -37,6 +37,10 @@ public record OffreRequest(
         @Valid
         PanierRequest panier
 ) {
+
+    public OffreRequest pourCommercant(String commercant) {
+        return new OffreRequest(commercant, titre, description, prixInitial, prixReduit, dateExpiration, panier);
+    }
 
     @AssertTrue(message = "Le prix réduit doit être inférieur au prix initial")
     public boolean isPrixCoherent() {

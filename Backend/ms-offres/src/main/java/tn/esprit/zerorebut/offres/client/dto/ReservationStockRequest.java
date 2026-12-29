@@ -5,6 +5,7 @@ public record ReservationStockRequest(
         Double quantite,
         String referenceExterne,
         String motif,
-        String auteur
+        String auteur,
+        String idCommercant
 ) {
 }

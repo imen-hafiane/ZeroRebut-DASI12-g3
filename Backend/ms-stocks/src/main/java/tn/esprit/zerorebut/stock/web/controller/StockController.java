@@ -16,6 +16,7 @@ import tn.esprit.zerorebut.stock.domain.CategorieProduit;
 import tn.esprit.zerorebut.stock.domain.StatutArticle;
 import tn.esprit.zerorebut.stock.dto.*;
 import tn.esprit.zerorebut.stock.service.IStockService;
+import tn.esprit.zerorebut.stock.web.ProprietaireInterceptor;
 
 import java.util.List;
 
@@ -68,7 +69,11 @@ public class StockController {
             @ApiResponse(responseCode = "201", description = "Article créé avec succès"),
             @ApiResponse(responseCode = "400", description = "Données invalides (Bean Validation)")
     })
-    public ResponseEntity<ArticleStockResponseDTO> create(@Valid @RequestBody ArticleStockRequestDTO requestDTO) {
+    public ResponseEntity<ArticleStockResponseDTO> create(
+            @Valid @RequestBody ArticleStockRequestDTO requestDTO,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Id", required = false) String utilisateur,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        imposerCommercant(requestDTO, utilisateur, roles);
         ArticleStockResponseDTO created = stockService.create(requestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -82,8 +87,18 @@ public class StockController {
     })
     public ResponseEntity<ArticleStockResponseDTO> update(
             @PathVariable Long id,
-            @Valid @RequestBody ArticleStockRequestDTO requestDTO) {
+            @Valid @RequestBody ArticleStockRequestDTO requestDTO,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Id", required = false) String utilisateur,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        imposerCommercant(requestDTO, utilisateur, roles);
         return ResponseEntity.ok(stockService.update(id, requestDTO));
+    }
+
+    /** Un commerçant gère toujours le stock à son nom ; un ADMIN choisit le commerçant. */
+    private void imposerCommercant(ArticleStockRequestDTO requestDTO, String utilisateur, String roles) {
+        if (utilisateur != null && !ProprietaireInterceptor.estAdmin(roles)) {
+            requestDTO.setIdCommercant(utilisateur);
+        }
     }
 
     @DeleteMapping("/{id}")

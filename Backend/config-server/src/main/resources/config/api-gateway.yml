@@ -28,7 +28,7 @@ spring:
         - id: ms-dons
           uri: lb://ms-dons
           predicates:
-            - Path=/api/dons/**,/api/demandes/**
+            - Path=/api/dons/**
         - id: ms-collecte
           uri: lb://ms-collecte
           predicates:

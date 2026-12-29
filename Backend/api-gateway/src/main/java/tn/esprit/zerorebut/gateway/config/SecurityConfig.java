@@ -69,10 +69,8 @@ public class SecurityConfig {
                         .hasAnyRole("CONSOMMATEUR", "COMMERCANT", "ADMIN")
 
                         // MS4 · Dons alimentaires
-                        .pathMatchers(HttpMethod.GET, "/api/dons/**", "/api/demandes/**")
+                        .pathMatchers(HttpMethod.GET, "/api/dons/**")
                         .hasAnyRole("COMMERCANT", "ASSOCIATION", "ADMIN")
-                        .pathMatchers("/api/demandes/**")
-                        .hasAnyRole("ASSOCIATION", "ADMIN")
                         .pathMatchers(HttpMethod.PUT, "/api/dons/*/reserver", "/api/dons/*/annuler-reservation")
                         .hasAnyRole("ASSOCIATION", "COMMERCANT", "ADMIN")
                         .pathMatchers("/api/dons/**")

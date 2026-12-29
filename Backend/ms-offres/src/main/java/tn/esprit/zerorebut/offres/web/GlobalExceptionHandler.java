@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tn.esprit.zerorebut.offres.exception.RegleMetierException;
 import tn.esprit.zerorebut.offres.exception.RessourceIntrouvableException;
@@ -105,6 +106,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ProblemDetail methode(HttpRequestMethodNotSupportedException ex) {
         return probleme(HttpStatus.METHOD_NOT_ALLOWED, "Méthode non autorisée", ex.getMessage());
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ProblemDetail accesRefuse(ResponseStatusException ex) {
+        return probleme(HttpStatus.valueOf(ex.getStatusCode().value()), "Accès refusé", ex.getReason());
     }
 
     @ExceptionHandler(Exception.class)

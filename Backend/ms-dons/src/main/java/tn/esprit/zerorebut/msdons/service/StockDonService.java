@@ -36,7 +36,8 @@ public class StockDonService {
         try {
             if (nouvelle > ancienne) {
                 stockClient.reserverPourDon(don.getIdArticleStock(), new ReservationStockRequest(
-                        (double) (nouvelle - ancienne), reference, "Don « " + don.getTitre() + " »", "ms-dons"));
+                        (double) (nouvelle - ancienne), reference, "Don « " + don.getTitre() + " »", "ms-dons",
+                        don.getDonateurId()));
             } else {
                 stockClient.liberer(don.getIdArticleStock(), (double) (ancienne - nouvelle),
                         "Don annulé ou réduit : " + reference);
@@ -46,7 +47,7 @@ public class StockDonService {
                 throw new IllegalStateException("Article de stock introuvable : " + don.getIdArticleStock());
             }
             if (e.status() == 400) {
-                throw new IllegalStateException("Stock insuffisant ou lot bloqué");
+                throw new IllegalStateException("Stock insuffisant, lot bloqué ou article d'un autre commerçant");
             }
             throw new ServiceIndisponibleException("Le service des stocks est indisponible", e);
         }

@@ -13,6 +13,7 @@ import tn.esprit.zerorebut.stock.dto.ArticleStockRequestDTO;
 import tn.esprit.zerorebut.stock.dto.ArticleStockResponseDTO;
 import tn.esprit.zerorebut.stock.dto.ReservationStockRequestDTO;
 import tn.esprit.zerorebut.stock.dto.StockAlerteDTO;
+import tn.esprit.zerorebut.stock.exception.BusinessException;
 import tn.esprit.zerorebut.stock.exception.ResourceNotFoundException;
 import tn.esprit.zerorebut.stock.exception.StockInsuffisantException;
 import tn.esprit.zerorebut.stock.mapper.MouvementMapper;
@@ -130,6 +131,20 @@ class StockServiceTest {
         assertThrows(StockInsuffisantException.class, () ->
                 stockService.reserverStockPourOffre(1L, resRequest)
         );
+        verify(articleRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Un commerçant ne peut pas réserver l'article d'un autre")
+    void testReserverArticleDUnAutreCommercant() {
+        when(articleRepository.findById(1L)).thenReturn(Optional.of(article));
+
+        ReservationStockRequestDTO resRequest = ReservationStockRequestDTO.builder()
+                .quantite(1.0)
+                .idCommercant("autre-commercant")
+                .build();
+
+        assertThrows(BusinessException.class, () -> stockService.reserverStockPourOffre(1L, resRequest));
         verify(articleRepository, never()).save(any());
     }
 

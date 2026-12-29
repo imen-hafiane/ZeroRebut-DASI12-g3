@@ -99,4 +99,17 @@ class OffreControllerTest {
         mockMvc.perform(get("/api/offres/1/disponibilite").param("quantite", "0"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    @DisplayName("PUT /suspendre : 403 pour un autre commerçant, 200 pour un appel interne sans en-tête")
+    void suspendre_reserveAuProprietaire() throws Exception {
+        when(offreService.obtenir(1L)).thenReturn(reponse());
+        when(offreService.suspendre(1L)).thenReturn(reponse());
+
+        mockMvc.perform(put("/api/offres/1/suspendre")
+                        .header("X-User-Id", "commercant-002").header("X-User-Roles", "ROLE_COMMERCANT"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/offres/1/suspendre"))
+                .andExpect(status().isOk());
+    }
 }

@@ -183,9 +183,7 @@ public class StockServiceImpl implements IStockService {
     public ArticleStockResponseDTO reserverStockPourOffre(Long idArticle, ReservationStockRequestDTO reservationDTO) {
         ArticleStock article = articleRepository.findById(idArticle)
                 .orElseThrow(() -> new ResourceNotFoundException("Article de stock", idArticle));
-        if (article.getStatut() == StatutArticle.BLOQUE) {
-            throw new BusinessException("Ce lot est bloqué suite à un signalement.");
-        }
+        verifierReservable(article, reservationDTO);
         if (article.getQuantiteDisponible() < reservationDTO.getQuantite()) {
             throw new StockInsuffisantException(idArticle, reservationDTO.getQuantite(), article.getQuantiteDisponible());
         }
@@ -213,9 +211,7 @@ public class StockServiceImpl implements IStockService {
     public ArticleStockResponseDTO reserverStockPourDon(Long idArticle, ReservationStockRequestDTO reservationDTO) {
         ArticleStock article = articleRepository.findById(idArticle)
                 .orElseThrow(() -> new ResourceNotFoundException("Article de stock", idArticle));
-        if (article.getStatut() == StatutArticle.BLOQUE) {
-            throw new BusinessException("Ce lot est bloqué suite à un signalement.");
-        }
+        verifierReservable(article, reservationDTO);
         if (article.getQuantiteDisponible() < reservationDTO.getQuantite()) {
             throw new StockInsuffisantException(idArticle, reservationDTO.getQuantite(), article.getQuantiteDisponible());
         }
@@ -299,6 +295,16 @@ public class StockServiceImpl implements IStockService {
         return mouvementRepository.findByArticleIdOrderByDateMouvementDesc(idArticle).stream()
                 .map(mouvementMapper::toDTO)
                 .toList();
+    }
+
+    private void verifierReservable(ArticleStock article, ReservationStockRequestDTO reservationDTO) {
+        if (article.getStatut() == StatutArticle.BLOQUE) {
+            throw new BusinessException("Ce lot est bloqué suite à un signalement.");
+        }
+        if (reservationDTO.getIdCommercant() != null
+                && !reservationDTO.getIdCommercant().equals(article.getIdCommercant())) {
+            throw new BusinessException("Cet article appartient à un autre commerçant.");
+        }
     }
 
     private void ajusterStatutSelonDLC(ArticleStock article) {

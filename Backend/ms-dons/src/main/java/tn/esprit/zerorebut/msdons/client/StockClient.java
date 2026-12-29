@@ -18,6 +18,7 @@ public interface StockClient {
                  @RequestParam("quantite") Double quantite,
                  @RequestParam("motif") String motif);
 
-    record ReservationStockRequest(Double quantite, String referenceExterne, String motif, String auteur) {
+    record ReservationStockRequest(Double quantite, String referenceExterne, String motif, String auteur,
+                                   String idCommercant) {
     }
 }

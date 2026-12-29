@@ -33,8 +33,14 @@ public class OffreController {
 
     @Operation(summary = "Créer une offre (statut BROUILLON) avec son panier")
     @PostMapping
-    public ResponseEntity<OffreResponse> creer(@Valid @RequestBody OffreRequest request) {
-        OffreResponse created = offreService.creer(request);
+    public ResponseEntity<OffreResponse> creer(
+            @Valid @RequestBody OffreRequest request,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Id", required = false) String utilisateur,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        // Un commerçant crée toujours l'offre à son nom
+        OffreRequest demande = utilisateur == null || ProprietaireInterceptor.estAdmin(roles)
+                ? request : request.pourCommercant(utilisateur);
+        OffreResponse created = offreService.creer(demande);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}").buildAndExpand(created.idOffre()).toUri();
         return ResponseEntity.created(location).body(created);
