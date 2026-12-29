@@ -60,15 +60,36 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  frontend:
+    name: Compilation du front Angular
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
   scenario:
     name: Scénario complet (Docker Compose)
-    needs: [spring, nestjs]
+    needs: [spring, nestjs, frontend]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
       - name: Construire et démarrer l'application
         run: docker compose up -d --build --wait --wait-timeout 600
+      # Eureka diffuse la liste des services toutes les 30 s : sans attente, un service
+      # tout juste démarré ne trouve pas encore ceux qu'il appelle avec Feign
+      - name: Attendre que les services se trouvent entre eux
+        run: sleep 90
       - name: Tester à travers la gateway
         shell: pwsh
         run: ./scripts/scenario.ps1

@@ -1,9 +1,9 @@
-# Application complète : infrastructure + 10 services.
+# Application complète : infrastructure, 10 services et front (http://localhost:4200).
 # Lancer  : docker compose up -d --build
 # Suivre  : docker compose ps      docker compose logs -f ms-offres
 # Arrêter : docker compose down    (ajouter -v pour effacer aussi les données)
 #
-# Seuls la gateway, Eureka et les outils d'infrastructure sont accessibles depuis le PC :
+# Seuls le front, la gateway, Eureka et les outils d'infrastructure sont accessibles depuis le PC :
 # les microservices ne sont joignables que par la gateway, donc toujours avec un jeton Keycloak.
 
 include:
@@ -22,6 +22,7 @@ x-spring: &spring
 x-environnement: &environnement
   # Limite la mémoire de chaque service pour tenir sur un PC portable
   JAVA_TOOL_OPTIONS: -Xmx256m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+  TZ: Africa/Tunis   # les dates sans fuseau (expiration d'une offre) sont saisies à l'heure locale
   CONFIG_HOST: config-server
   EUREKA_HOST: eureka-server
   RABBITMQ_HOST: rabbitmq
@@ -141,6 +142,20 @@ services:
       config-server: { condition: service_healthy }
       eureka-server: { condition: service_healthy }
       keycloak: { condition: service_started }
+
+  frontend:
+    build: ./Frontend
+    ports:
+      - "4200:80"
+    mem_limit: 64m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      api-gateway: { condition: service_healthy }
+    restart: unless-stopped
 
 volumes:
   mysql-data:

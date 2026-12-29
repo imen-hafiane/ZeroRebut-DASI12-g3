@@ -39,6 +39,11 @@ public class Commande {
     @JsonIgnore
     private Paiement paiement;
 
+    // Visible dans le JSON à la place de la réservation complète
+    public Long getIdReservation() {
+        return reservation == null ? null : reservation.getIdReservation();
+    }
+
     // Renseigner automatiquement la date avant l'enregistrement
     @PrePersist
     public void initialiserDateCommande() {

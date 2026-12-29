@@ -13,5 +13,6 @@ public final class Contrats {
             @NotBlank @Size(max=64) String idCommercant, @NotNull @Positive Long idCreneau) {}
     public record Scan(@NotBlank String token, @NotBlank @Size(max=64) String idAgent, @Size(max=255) String commentaire) {}
     public record Vue(Long idCollecte, TypeCollecte type, Long idReservation, Long idAttributionDon,
-            Long idCreneau, String idBeneficiaire, String idCommercant, StatutCollecte statut) {}
+            Long idCreneau, String idBeneficiaire, String idCommercant, StatutCollecte statut,
+            Instant dateDebut, Instant dateFin) {}
 }

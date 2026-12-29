@@ -11,6 +11,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.*;
 
 public interface Collectes extends JpaRepository<Collecte, Long> {
+    List<Collecte> findByIdBeneficiaireOrIdCommercantOrderByIdDesc(String idBeneficiaire, String idCommercant);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Collecte> findLockedById(Long id);
     @Lock(LockModeType.PESSIMISTIC_WRITE)

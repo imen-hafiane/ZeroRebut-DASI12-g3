@@ -81,6 +81,23 @@ class ParcoursTest {
         assertEquals(StatutCollecte.ANNULEE, collectes.findById(id).orElseThrow().statut);
         assertEquals(0, creneaux.findById(creneau).orElseThrow().placesReservees);
     }
+    @Test void chacunNeVoitQueSesCollectes() throws Exception {
+        long id = id(poster("/api/collectes", demande(plage(),501,false)), "idCollecte");
+        mvc.perform(get("/api/collectes").header("X-User-Id","client-5"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.idCollecte == " + id + ")]").exists());
+        mvc.perform(get("/api/collectes").header("X-User-Id","intrus"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+        mvc.perform(get("/api/collectes/" + id).header("X-User-Id","intrus")).andExpect(status().isForbidden());
+        // Le code de retrait est réservé au bénéficiaire
+        mvc.perform(get("/api/collectes/" + id + "/qrcode").accept("application/json").header("X-User-Id","commercant-6"))
+                .andExpect(status().isForbidden());
+    }
+    @Test void creneauReserveAuxCollectesDeSonCommercant() throws Exception {
+        long creneau = id(mvc.perform(post("/api/creneaux").header("X-User-Id","autre-commercant").contentType("application/json")
+                .content(json.writeValueAsBytes(Map.of("dateDebut", Instant.now(), "dateFin", Instant.now().plusSeconds(3600),
+                        "capaciteMax", 1)))), "idCreneau");
+        poster("/api/collectes", demande(creneau,601,false)).andExpect(status().isConflict());
+    }
     @Test void retraitExpire() throws Exception {
         long creneau = plage();
         long collecte = id(poster("/api/collectes",demande(creneau,301,false)), "idCollecte");

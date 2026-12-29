@@ -79,8 +79,10 @@ public class SecurityConfig {
                         .hasAnyRole("COMMERCANT", "ADMIN")
 
                         // MS5 · Collecte et récupération
+                        .pathMatchers(HttpMethod.POST, "/api/creneaux", "/api/collectes/*/confirmation")
+                        .hasAnyRole("COMMERCANT", "ADMIN")
                         .pathMatchers("/api/creneaux/**", "/api/collectes/**")
-                        .hasAnyRole("COMMERCANT", "ASSOCIATION", "ADMIN")
+                        .hasAnyRole("CONSOMMATEUR", "COMMERCANT", "ASSOCIATION", "ADMIN")
 
                         // MS6 · Signalements
                         .pathMatchers("/api/traitements/**", "/api/signalements/*/examiner", "/api/signalements/*/traiter")
