@@ -75,7 +75,7 @@ class SignalementApiTest {
     void parcoursCompletAvecPreuveDecisionEtActions() throws Exception {
         long id = creer(42);
         String dossier = API + "/" + id;
-        verify(rabbit).convertAndSend(eq("foodsave.events"), eq("SignalementSoumis"), isA(SignalementSoumis.class));
+        verify(rabbit).convertAndSend(eq("zerorebut.events"), eq("SignalementSoumis"), isA(SignalementSoumis.class));
 
         mvc.perform(put(dossier).header("Authorization", CLIENT).contentType(MediaType.APPLICATION_JSON).content("""
                 {"description":"Date dépassée de deux jours","priorite":"ELEVEE"}
@@ -89,12 +89,12 @@ class SignalementApiTest {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("RESOLU"))
                 .andExpect(jsonPath("$.idAdministrateur").value("demo-admin")), "idTraitement");
         traiter(id, ADMIN, ACCEPTER).andExpect(status().isConflict());
-        verify(rabbit).convertAndSend(eq("foodsave.events"), eq("SignalementTraite"), isA(SignalementTraite.class));
+        verify(rabbit).convertAndSend(eq("zerorebut.events"), eq("SignalementTraite"), isA(SignalementTraite.class));
 
         action(traitement, ADMIN, "SUSPENDRE_OFFRE", 43).andExpect(status().isConflict());
         action(traitement, ADMIN, "SUSPENDRE_OFFRE", 42).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.statut").value("EXECUTEE")).andExpect(jsonPath("$.idAction").isNumber());
-        verify(rabbit).convertAndSend(eq("foodsave.events"), eq("ActionCorrectiveDemandee"),
+        verify(rabbit).convertAndSend(eq("zerorebut.events"), eq("ActionCorrectiveDemandee"),
                 isA(ActionCorrectiveDemandee.class));
         action(traitement, ADMIN, "SUSPENDRE_OFFRE", 42).andExpect(status().isConflict());
         action(traitement, ADMIN, "BLOQUER_LOT", 77).andExpect(status().isCreated())

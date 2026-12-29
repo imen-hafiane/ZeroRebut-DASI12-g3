@@ -19,7 +19,7 @@ public class RabbitConfig {
 
     @Bean
     TopicExchange evenements() {
-        return new TopicExchange("foodsave.events");
+        return new TopicExchange("zerorebut.events");
     }
 
     @Bean
