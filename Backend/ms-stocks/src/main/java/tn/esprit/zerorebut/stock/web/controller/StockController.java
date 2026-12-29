@@ -16,6 +16,7 @@ import tn.esprit.zerorebut.stock.domain.CategorieProduit;
 import tn.esprit.zerorebut.stock.domain.StatutArticle;
 import tn.esprit.zerorebut.stock.dto.*;
 import tn.esprit.zerorebut.stock.service.IStockService;
+import tn.esprit.zerorebut.stock.web.ProprietaireInterceptor;
 
 import java.util.List;
 
@@ -56,7 +57,7 @@ public class StockController {
     @Operation(summary = "Lister les articles d'un commerçant", description = "Permet de filtrer par statut et/ou catégorie")
     @ApiResponse(responseCode = "200", description = "Liste des articles du commerçant")
     public ResponseEntity<List<ArticleStockResponseDTO>> findByCommercant(
-            @PathVariable Long idCommercant,
+            @PathVariable String idCommercant,
             @RequestParam(required = false) StatutArticle statut,
             @RequestParam(required = false) CategorieProduit categorie) {
         return ResponseEntity.ok(stockService.findByCommercant(idCommercant, statut, categorie));
@@ -68,7 +69,11 @@ public class StockController {
             @ApiResponse(responseCode = "201", description = "Article créé avec succès"),
             @ApiResponse(responseCode = "400", description = "Données invalides (Bean Validation)")
     })
-    public ResponseEntity<ArticleStockResponseDTO> create(@Valid @RequestBody ArticleStockRequestDTO requestDTO) {
+    public ResponseEntity<ArticleStockResponseDTO> create(
+            @Valid @RequestBody ArticleStockRequestDTO requestDTO,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Id", required = false) String utilisateur,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        imposerCommercant(requestDTO, utilisateur, roles);
         ArticleStockResponseDTO created = stockService.create(requestDTO);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
@@ -82,8 +87,18 @@ public class StockController {
     })
     public ResponseEntity<ArticleStockResponseDTO> update(
             @PathVariable Long id,
-            @Valid @RequestBody ArticleStockRequestDTO requestDTO) {
+            @Valid @RequestBody ArticleStockRequestDTO requestDTO,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Id", required = false) String utilisateur,
+            @Parameter(hidden = true) @RequestHeader(value = "X-User-Roles", required = false) String roles) {
+        imposerCommercant(requestDTO, utilisateur, roles);
         return ResponseEntity.ok(stockService.update(id, requestDTO));
+    }
+
+    /** Un commerçant gère toujours le stock à son nom ; un ADMIN choisit le commerçant. */
+    private void imposerCommercant(ArticleStockRequestDTO requestDTO, String utilisateur, String roles) {
+        if (utilisateur != null && !ProprietaireInterceptor.estAdmin(roles)) {
+            requestDTO.setIdCommercant(utilisateur);
+        }
     }
 
     @DeleteMapping("/{id}")
@@ -106,7 +121,7 @@ public class StockController {
             description = "Filtre les produits à consommer rapidement sous X jours (par défaut 3 jours) éligibles aux offres anti-gaspi ou dons")
     @ApiResponse(responseCode = "200", description = "Liste des articles critiques")
     public ResponseEntity<List<ArticleStockResponseDTO>> getArticlesProchesPeremption(
-            @PathVariable Long idCommercant,
+            @PathVariable String idCommercant,
             @RequestParam(defaultValue = "3") int jours) {
         return ResponseEntity.ok(stockService.getArticlesProchesPeremption(idCommercant, jours));
     }
@@ -114,7 +129,7 @@ public class StockController {
     @GetMapping("/commercant/{idCommercant}/seuil-critique")
     @Operation(summary = "Lister les articles en seuil critique de quantité",
             description = "Retourne les articles dont la quantité disponible est inférieure ou égale au seuil d'alerte")
-    public ResponseEntity<List<ArticleStockResponseDTO>> getArticlesEnSeuilCritique(@PathVariable Long idCommercant) {
+    public ResponseEntity<List<ArticleStockResponseDTO>> getArticlesEnSeuilCritique(@PathVariable String idCommercant) {
         return ResponseEntity.ok(stockService.getArticlesEnSeuilCritique(idCommercant));
     }
 
@@ -122,7 +137,7 @@ public class StockController {
     @Operation(summary = "Tableau de bord synthétique des alertes commerçant",
             description = "Agrège les métriques de stock, produits proches de la DLC et ruptures")
     public ResponseEntity<StockAlerteDTO> getSyntheseAlertesCommercant(
-            @PathVariable Long idCommercant,
+            @PathVariable String idCommercant,
             @RequestParam(defaultValue = "3") int jours) {
         return ResponseEntity.ok(stockService.getSyntheseAlertesCommercant(idCommercant, jours));
     }

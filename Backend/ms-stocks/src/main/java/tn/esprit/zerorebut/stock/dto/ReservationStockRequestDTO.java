@@ -26,4 +26,7 @@ public class ReservationStockRequestDTO {
 
     @Schema(description = "Auteur ou service demandeur", example = "ms-offres")
     private String auteur;
+
+    @Schema(description = "Commerçant qui utilise l'article ; s'il est fourni, il doit en être le propriétaire", example = "101")
+    private String idCommercant;
 }

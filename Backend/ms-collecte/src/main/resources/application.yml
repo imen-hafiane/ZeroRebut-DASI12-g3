@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: ms-collecte
+  config:
+    import: configserver:http://${CONFIG_HOST:localhost}:8888
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+ms5:
+  # Valeur par défaut pour le développement local uniquement (32 octets minimum).
+  # Ailleurs, définir la variable d'environnement MS5_QR_SECRET.
+  qr-secret: ${MS5_QR_SECRET:dev-only-qr-secret-a-remplacer-en-production}
+  messaging: ${MS5_MESSAGING:true}

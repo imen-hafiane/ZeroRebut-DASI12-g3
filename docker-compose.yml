@@ -1,0 +1,146 @@
+# Application complète : infrastructure + 10 services.
+# Lancer  : docker compose up -d --build
+# Suivre  : docker compose ps      docker compose logs -f ms-offres
+# Arrêter : docker compose down    (ajouter -v pour effacer aussi les données)
+#
+# Seuls la gateway, Eureka et les outils d'infrastructure sont accessibles depuis le PC :
+# les microservices ne sont joignables que par la gateway, donc toujours avec un jeton Keycloak.
+
+include:
+  - docker-compose.dev.yml   # RabbitMQ, MongoDB, Keycloak
+
+x-spring: &spring
+  restart: unless-stopped
+  mem_limit: 640m
+  healthcheck: &sante
+    test: ["CMD-SHELL", "wget -qO- http://localhost:$$PORT/actuator/health >/dev/null"]
+    interval: 10s
+    timeout: 5s
+    retries: 30
+    start_period: 30s
+
+x-environnement: &environnement
+  # Limite la mémoire de chaque service pour tenir sur un PC portable
+  JAVA_TOOL_OPTIONS: -Xmx256m -Xss512k -XX:+UseSerialGC -XX:TieredStopAtLevel=1
+  CONFIG_HOST: config-server
+  EUREKA_HOST: eureka-server
+  RABBITMQ_HOST: rabbitmq
+  MYSQL_HOST: mysql
+  MYSQL_USER: root
+  MYSQL_PASSWORD: &mysql-password ${MYSQL_ROOT_PASSWORD:-root}
+
+x-attente-metier: &attente-metier
+  eureka-server: { condition: service_healthy }
+  mysql: { condition: service_healthy }
+  rabbitmq: { condition: service_healthy }
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: zerorebut-mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --performance-schema=OFF
+    environment:
+      MYSQL_ROOT_PASSWORD: *mysql-password
+    ports:
+      - "3307:3306"   # 3307 sur le PC : 3306 est souvent pris par XAMPP
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # 127.0.0.1 et non localhost : répond seulement quand l'initialisation est terminée
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  config-server:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: config-server } }
+    environment: { <<: *environnement, PORT: 8888 }
+
+  eureka-server:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: eureka-server } }
+    environment: { <<: *environnement, PORT: 8761 }
+    ports:
+      - "8761:8761"
+
+  ms-stocks:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: ms-stocks } }
+    environment: { <<: *environnement, PORT: 8081 }
+    depends_on: &attente-spring
+      <<: *attente-metier
+      config-server: { condition: service_healthy }
+
+  ms-offres:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: ms-offres } }
+    environment: { <<: *environnement, PORT: 8082 }
+    depends_on: *attente-spring
+
+  ms-reservations:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: ms-reservations } }
+    environment: { <<: *environnement, PORT: 8083 }
+    depends_on: *attente-spring
+
+  ms-dons:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: ms-dons } }
+    environment: { <<: *environnement, PORT: 8084 }
+    depends_on: *attente-spring
+
+  ms-collecte:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: ms-collecte } }
+    environment:
+      <<: *environnement
+      PORT: 8085
+      MS5_QR_SECRET: ${MS5_QR_SECRET:-dev-only-qr-secret-a-remplacer-en-production}
+    depends_on: *attente-spring
+
+  ms-signalements:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: ms-signalements } }
+    environment:
+      <<: *environnement
+      PORT: 8086
+      # Les jetons sont émis pour localhost:8180, mais les clés se lisent par le réseau Docker
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: &jwk http://keycloak:8080/realms/foodsave/protocol/openid-connect/certs
+    depends_on: *attente-spring
+
+  ms-notifications:
+    build: ./Backend/ms-notifications
+    environment:
+      CONFIG_HOST: config-server
+      EUREKA_HOST: eureka-server
+      RABBITMQ_HOST: rabbitmq
+      MONGO_HOST: mongodb
+      INSTANCE_HOST: ms-notifications
+      PORT: 8087
+    mem_limit: 256m
+    healthcheck: *sante
+    depends_on:
+      config-server: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      mongodb: { condition: service_started }
+    restart: unless-stopped
+
+  api-gateway:
+    <<: *spring
+    build: { context: ./Backend, args: { MODULE: api-gateway } }
+    environment:
+      <<: *environnement
+      PORT: 8090
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: *jwk
+    ports:
+      - "8090:8090"
+    depends_on:
+      config-server: { condition: service_healthy }
+      eureka-server: { condition: service_healthy }
+      keycloak: { condition: service_started }
+
+volumes:
+  mysql-data:

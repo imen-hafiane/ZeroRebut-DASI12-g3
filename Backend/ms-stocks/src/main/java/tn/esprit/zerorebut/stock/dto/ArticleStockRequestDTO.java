@@ -63,9 +63,10 @@ public class ArticleStockRequestDTO {
     @Schema(description = "Statut initial de l'article", example = "DISPONIBLE")
     private StatutArticle statut;
 
-    @NotNull(message = "L'identifiant du commerçant propriétaire est obligatoire")
-    @Schema(description = "ID du commerçant dans la plateforme", example = "101")
-    private Long idCommercant;
+    @NotBlank(message = "L'identifiant du commerçant propriétaire est obligatoire")
+    @Size(max = 64, message = "L'identifiant du commerçant ne peut pas dépasser 64 caractères")
+    @Schema(description = "Identifiant Keycloak (sub) du commerçant", example = "101")
+    private String idCommercant;
 
     @NotBlank(message = "Le nom du magasin ou de l'enseigne est obligatoire")
     @Schema(description = "Nom de la boutique ou enseigne", example = "Boulangerie Le Bon Pain")

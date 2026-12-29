@@ -1,0 +1,175 @@
+{
+  "realm": "foodsave",
+  "enabled": true,
+  "loginTheme": "zerorebut",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "displayName": "ZeroRebut - FoodSave",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "accessTokenLifespan": 3600,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Administrateur de la plateforme ZeroRebut"
+      },
+      {
+        "name": "COMMERCANT",
+        "description": "Commerçant gérant ses stocks, offres anti-gaspillage et dons"
+      },
+      {
+        "name": "CONSOMMATEUR",
+        "description": "Consommateur consultant et réservant des paniers"
+      },
+      {
+        "name": "ASSOCIATION",
+        "description": "Association bénéficiaire de dons alimentaires et collectes"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "zerorebut-frontend",
+      "name": "ZeroRebut Angular Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "/",
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "zerorebut-swagger",
+      "name": "ZeroRebut Swagger",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:8090/webjars/swagger-ui/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8090"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "zerorebut-gateway",
+      "name": "ZeroRebut API Gateway & Tests",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "zerorebut-secret",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:8080/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8080",
+        "http://localhost:4200"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "admin",
+      "email": "admin@zerorebut.tn",
+      "firstName": "Admin",
+      "lastName": "ZeroRebut",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "commercant",
+      "email": "commercant@zerorebut.tn",
+      "firstName": "Commercant",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "commercant",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "COMMERCANT"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "username": "consommateur",
+      "email": "consommateur@zerorebut.tn",
+      "firstName": "Consommateur",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "consommateur",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CONSOMMATEUR"
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "username": "association",
+      "email": "association@zerorebut.tn",
+      "firstName": "Association",
+      "lastName": "Demo",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "association",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ASSOCIATION"
+      ]
+    }
+  ]
+}

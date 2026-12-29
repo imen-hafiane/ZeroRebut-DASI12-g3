@@ -1,0 +1,80 @@
+# MS6 · Exécuter les requêtes dans l'ordre avec REST Client (profil demo).
+@api = http://127.0.0.1:8086/api
+@client = demo-client
+@admin = demo-admin
+
+### 1. Déposer un signalement
+# @name creation
+POST {{api}}/signalements
+Authorization: Bearer {{client}}
+Content-Type: application/json
+
+{
+  "idOffre": 42,
+  "idCollecte": 17,
+  "idProduit": 5,
+  "type": "PRODUIT_PERIME",
+  "description": "Date limite dépassée sur le produit reçu.",
+  "priorite": "ELEVEE"
+}
+
+### 2. Joindre une photo déjà hébergée
+@id = {{creation.response.body.$.idSignalement}}
+POST {{api}}/signalements/{{id}}/preuves
+Authorization: Bearer {{client}}
+Content-Type: application/json
+
+{
+  "urlFichier": "https://example.org/etiquette.jpg",
+  "typeFichier": "image/jpeg"
+}
+
+### 3. Retrouver les dossiers en attente
+GET {{api}}/signalements?statut=SOUMIS&priorite=ELEVEE&page=0&size=20
+Authorization: Bearer {{admin}}
+
+### 4. Commencer l'examen
+PUT {{api}}/signalements/{{id}}/examiner
+Authorization: Bearer {{admin}}
+
+### 5. Accepter le signalement
+# @name traitement
+PUT {{api}}/signalements/{{id}}/traiter
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{
+  "decision": "ACCEPTE",
+  "commentaire": "La date est lisible sur la photo."
+}
+
+### 6. Demander la suspension (ECHOUEE si MS2 est absent)
+@idTraitement = {{traitement.response.body.$.idTraitement}}
+POST {{api}}/traitements/{{idTraitement}}/actions
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{
+  "typeAction": "SUSPENDRE_OFFRE",
+  "idEntiteCible": 42,
+  "motif": "Vérifier les autres paniers."
+}
+
+### 7. Demander le blocage du lot (ECHOUEE si MS1 est absent)
+POST {{api}}/traitements/{{idTraitement}}/actions
+Authorization: Bearer {{admin}}
+Content-Type: application/json
+
+{
+  "typeAction": "BLOQUER_LOT",
+  "idEntiteCible": 77,
+  "motif": "Contrôle du lot identifié par le commerçant."
+}
+
+### 8. Relire le dossier complet
+GET {{api}}/signalements/{{id}}
+Authorization: Bearer {{client}}
+
+### 9. Un autre utilisateur ne peut pas accéder au dossier (403)
+GET {{api}}/signalements/{{id}}
+Authorization: Bearer demo-autre

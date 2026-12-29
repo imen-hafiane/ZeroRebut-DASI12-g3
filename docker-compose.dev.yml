@@ -1,0 +1,44 @@
+# Infrastructure seule, pour lancer les services depuis l'IDE ou scripts/demarrer.ps1
+# Application complète : docker-compose.yml, qui inclut ce fichier
+# Lancer : docker compose -f docker-compose.dev.yml up -d
+# Arrêter : docker compose -f docker-compose.dev.yml down
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: zerorebut-rabbitmq
+    ports:
+      - "5672:5672"     # AMQP (microservices)
+      - "15672:15672"   # Interface web : http://localhost:15672 (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+    restart: unless-stopped
+
+  mongodb:
+    image: mongo:7
+    container_name: zerorebut-mongodb
+    command: --wiredTigerCacheSizeGB 0.25
+    ports:
+      - "27017:27017"   # Base db_notifications (MS7)
+    volumes:
+      - mongodb-data:/data/db
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0.6
+    container_name: zerorebut-keycloak
+    command: start-dev --import-realm
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"     # Console & API : http://localhost:8180 (admin / admin, realm: foodsave)
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import
+      - ./infra/keycloak-themes/zerorebut:/opt/keycloak/themes/zerorebut
+    restart: unless-stopped
+
+volumes:
+  mongodb-data:

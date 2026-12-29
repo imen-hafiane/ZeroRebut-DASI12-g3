@@ -1,8 +1,14 @@
-# API Gateway : point d'entrée unique (http://localhost:8080)
+# API Gateway : point d'entrée unique (http://localhost:8090)
 server:
-  port: 8080
+  port: 8090
 
 spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/foodsave}
+          jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs
   cloud:
     gateway:
       # Chaque membre met à jour SA route si ses chemins changent
@@ -18,11 +24,11 @@ spring:
         - id: ms-reservations
           uri: lb://ms-reservations
           predicates:
-            - Path=/api/reservations/**,/api/commandes/**
+            - Path=/api/reservations/**,/api/commandes/**,/api/paiements/**
         - id: ms-dons
           uri: lb://ms-dons
           predicates:
-            - Path=/api/dons/**,/api/demandes/**
+            - Path=/api/dons/**
         - id: ms-collecte
           uri: lb://ms-collecte
           predicates:
@@ -38,7 +44,36 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowed-origins: "http://localhost:4200"
+            allowed-origins: "*"
             allowed-methods: "*"
             allowed-headers: "*"
-            allow-credentials: true
+            allow-credentials: false
+            max-age: 3600
+
+# Swagger centralisé : http://localhost:8090/swagger-ui.html
+documentation:
+  services: ms-stocks,ms-offres,ms-reservations,ms-dons,ms-collecte,ms-signalements,ms-notifications
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: MS1 · Stocks
+        url: /api-docs/ms-stocks
+      - name: MS2 · Offres
+        url: /api-docs/ms-offres
+      - name: MS3 · Réservations
+        url: /api-docs/ms-reservations
+      - name: MS4 · Dons
+        url: /api-docs/ms-dons
+      - name: MS5 · Collecte
+        url: /api-docs/ms-collecte
+      - name: MS6 · Signalements
+        url: /api-docs/ms-signalements
+      - name: MS7 · Notifications
+        url: /api-docs/ms-notifications
+    # Bouton « Authorize » : connexion Keycloak
+    persist-authorization: true
+    oauth:
+      client-id: zerorebut-swagger
+      use-pkce-with-authorization-code-grant: true
+      scopes: openid

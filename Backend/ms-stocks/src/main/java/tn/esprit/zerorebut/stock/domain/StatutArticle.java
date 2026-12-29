@@ -11,5 +11,6 @@ public enum StatutArticle {
     VENDU,               // Vendu
     DONNE,               // Donné à une association
     PERIME,              // DLC dépassée
-    REBUTE               // Impropre à la consommation / jeté
+    REBUTE,               // Impropre à la consommation / jeté
+    BLOQUE               // Bloqué suite à un signalement (MS6)
 }

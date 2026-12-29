@@ -1,6 +1,11 @@
 # MS4 · Dons alimentaires
 server:
   port: 8084
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 spring:
   datasource:

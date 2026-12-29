@@ -13,6 +13,7 @@ import tn.esprit.zerorebut.stock.dto.ArticleStockRequestDTO;
 import tn.esprit.zerorebut.stock.dto.ArticleStockResponseDTO;
 import tn.esprit.zerorebut.stock.dto.ReservationStockRequestDTO;
 import tn.esprit.zerorebut.stock.dto.StockAlerteDTO;
+import tn.esprit.zerorebut.stock.exception.BusinessException;
 import tn.esprit.zerorebut.stock.exception.ResourceNotFoundException;
 import tn.esprit.zerorebut.stock.exception.StockInsuffisantException;
 import tn.esprit.zerorebut.stock.mapper.MouvementMapper;
@@ -64,7 +65,7 @@ class StockServiceTest {
                 .prixOriginal(BigDecimal.valueOf(1.20))
                 .datePeremption(LocalDate.now().plusDays(2))
                 .statut(StatutArticle.DISPONIBLE)
-                .idCommercant(101L)
+                .idCommercant("101")
                 .nomMagasin("Boulangerie Centrale")
                 .build();
     }
@@ -80,7 +81,7 @@ class StockServiceTest {
                 .quantiteAlerte(3.0)
                 .prixOriginal(BigDecimal.valueOf(1.20))
                 .datePeremption(LocalDate.now().plusDays(5))
-                .idCommercant(101L)
+                .idCommercant("101")
                 .nomMagasin("Boulangerie Centrale")
                 .build();
 
@@ -134,6 +135,20 @@ class StockServiceTest {
     }
 
     @Test
+    @DisplayName("Un commerçant ne peut pas réserver l'article d'un autre")
+    void testReserverArticleDUnAutreCommercant() {
+        when(articleRepository.findById(1L)).thenReturn(Optional.of(article));
+
+        ReservationStockRequestDTO resRequest = ReservationStockRequestDTO.builder()
+                .quantite(1.0)
+                .idCommercant("autre-commercant")
+                .build();
+
+        assertThrows(BusinessException.class, () -> stockService.reserverStockPourOffre(1L, resRequest));
+        verify(articleRepository, never()).save(any());
+    }
+
+    @Test
     @DisplayName("Libération d'une réservation de stock")
     void testLibererReservationStock() {
         article.setQuantiteDisponible(6.0);
@@ -162,15 +177,15 @@ class StockServiceTest {
     @Test
     @DisplayName("Génération de la synthèse des alertes commerçant")
     void testGetSyntheseAlertesCommercant() {
-        when(articleRepository.findArticlesProchesPeremption(eq(101L), any(LocalDate.class), any(LocalDate.class)))
+        when(articleRepository.findArticlesProchesPeremption(eq("101"), any(LocalDate.class), any(LocalDate.class)))
                 .thenReturn(List.of(article));
-        when(articleRepository.findArticlesEnSeuilCritique(101L)).thenReturn(List.of());
-        when(articleRepository.countByIdCommercant(101L)).thenReturn(5L);
-        when(articleRepository.countByIdCommercantAndStatut(101L, StatutArticle.PERIME)).thenReturn(0L);
+        when(articleRepository.findArticlesEnSeuilCritique("101")).thenReturn(List.of());
+        when(articleRepository.countByIdCommercant("101")).thenReturn(5L);
+        when(articleRepository.countByIdCommercantAndStatut("101", StatutArticle.PERIME)).thenReturn(0L);
 
-        StockAlerteDTO synthese = stockService.getSyntheseAlertesCommercant(101L, 3);
+        StockAlerteDTO synthese = stockService.getSyntheseAlertesCommercant("101", 3);
 
-        assertThat(synthese.getIdCommercant()).isEqualTo(101L);
+        assertThat(synthese.getIdCommercant()).isEqualTo("101");
         assertThat(synthese.getTotalArticlesEnStock()).isEqualTo(5L);
         assertThat(synthese.getNombreArticlesProchesPeremption()).isEqualTo(1L);
         assertThat(synthese.getArticlesProchesPeremption()).hasSize(1);

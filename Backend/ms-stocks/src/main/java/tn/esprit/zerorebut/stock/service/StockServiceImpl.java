@@ -49,7 +49,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ArticleStockResponseDTO> findByCommercant(Long idCommercant, StatutArticle statut, CategorieProduit categorie) {
+    public List<ArticleStockResponseDTO> findByCommercant(String idCommercant, StatutArticle statut, CategorieProduit categorie) {
         List<ArticleStock> articles;
         if (statut != null) {
             articles = articleRepository.findByIdCommercantAndStatut(idCommercant, statut);
@@ -85,12 +85,34 @@ public class StockServiceImpl implements IStockService {
     }
 
     @Override
+    public ArticleStockResponseDTO bloquerLot(Long idArticle) {
+        ArticleStock article = articleRepository.findById(idArticle)
+                .orElseThrow(() -> new ResourceNotFoundException("Article de stock", idArticle));
+
+        if (article.getStatut() != StatutArticle.BLOQUE) {
+            article.setStatut(StatutArticle.BLOQUE);
+            articleRepository.save(article);
+            mouvementRepository.save(MouvementStock.builder()
+                    .article(article)
+                    .type(TypeMouvement.AJUSTEMENT_INVENTAIRE)
+                    .quantite(0.0)
+                    .dateMouvement(LocalDateTime.now())
+                    .motif("Lot bloqué suite à un signalement")
+                    .auteur("ms-signalements")
+                    .build());
+        }
+        return stockMapper.toResponseDTO(article);
+    }
+
+    @Override
     public ArticleStockResponseDTO update(Long id, ArticleStockRequestDTO requestDTO) {
         ArticleStock existing = articleRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Article de stock", id));
+        boolean bloque = existing.getStatut() == StatutArticle.BLOQUE;
 
         Double ancienneQuantite = existing.getQuantiteDisponible();
         stockMapper.updateEntityFromDTO(requestDTO, existing);
+        if (bloque) existing.setStatut(StatutArticle.BLOQUE);
         ajusterStatutSelonDLC(existing);
 
         ArticleStock updated = articleRepository.save(existing);
@@ -122,7 +144,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ArticleStockResponseDTO> getArticlesProchesPeremption(Long idCommercant, int jours) {
+    public List<ArticleStockResponseDTO> getArticlesProchesPeremption(String idCommercant, int jours) {
         LocalDate debut = LocalDate.now();
         LocalDate fin = debut.plusDays(jours);
         return articleRepository.findArticlesProchesPeremption(idCommercant, debut, fin).stream()
@@ -132,7 +154,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ArticleStockResponseDTO> getArticlesEnSeuilCritique(Long idCommercant) {
+    public List<ArticleStockResponseDTO> getArticlesEnSeuilCritique(String idCommercant) {
         return articleRepository.findArticlesEnSeuilCritique(idCommercant).stream()
                 .map(stockMapper::toResponseDTO)
                 .toList();
@@ -140,7 +162,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public StockAlerteDTO getSyntheseAlertesCommercant(Long idCommercant, int jours) {
+    public StockAlerteDTO getSyntheseAlertesCommercant(String idCommercant, int jours) {
         List<ArticleStockResponseDTO> prochesPeremption = getArticlesProchesPeremption(idCommercant, jours);
         List<ArticleStockResponseDTO> seuilCritique = getArticlesEnSeuilCritique(idCommercant);
 
@@ -161,7 +183,7 @@ public class StockServiceImpl implements IStockService {
     public ArticleStockResponseDTO reserverStockPourOffre(Long idArticle, ReservationStockRequestDTO reservationDTO) {
         ArticleStock article = articleRepository.findById(idArticle)
                 .orElseThrow(() -> new ResourceNotFoundException("Article de stock", idArticle));
-
+        verifierReservable(article, reservationDTO);
         if (article.getQuantiteDisponible() < reservationDTO.getQuantite()) {
             throw new StockInsuffisantException(idArticle, reservationDTO.getQuantite(), article.getQuantiteDisponible());
         }
@@ -189,7 +211,7 @@ public class StockServiceImpl implements IStockService {
     public ArticleStockResponseDTO reserverStockPourDon(Long idArticle, ReservationStockRequestDTO reservationDTO) {
         ArticleStock article = articleRepository.findById(idArticle)
                 .orElseThrow(() -> new ResourceNotFoundException("Article de stock", idArticle));
-
+        verifierReservable(article, reservationDTO);
         if (article.getQuantiteDisponible() < reservationDTO.getQuantite()) {
             throw new StockInsuffisantException(idArticle, reservationDTO.getQuantite(), article.getQuantiteDisponible());
         }
@@ -275,7 +297,20 @@ public class StockServiceImpl implements IStockService {
                 .toList();
     }
 
+    private void verifierReservable(ArticleStock article, ReservationStockRequestDTO reservationDTO) {
+        if (article.getStatut() == StatutArticle.BLOQUE) {
+            throw new BusinessException("Ce lot est bloqué suite à un signalement.");
+        }
+        if (reservationDTO.getIdCommercant() != null
+                && !reservationDTO.getIdCommercant().equals(article.getIdCommercant())) {
+            throw new BusinessException("Cet article appartient à un autre commerçant.");
+        }
+    }
+
     private void ajusterStatutSelonDLC(ArticleStock article) {
+        if (article.getStatut() == StatutArticle.BLOQUE) {
+            return;
+        }
         if (article.getDatePeremption() == null) {
             return;
         }
