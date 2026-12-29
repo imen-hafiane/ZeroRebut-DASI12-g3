@@ -9,24 +9,10 @@ server:
 
 spring:
   datasource:
-    url: jdbc:h2:mem:dons
-    username: sa
-    password: 
-    driver-class-name: org.h2.Driver
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/db_dons?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:}
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     show-sql: true
-    defer-datasource-initialization: true
-  h2:
-    console:
-      enabled: true
-  sql:
-    init:
-      mode: always
-  http:
-    encoding:
-      charset: UTF-8
-      enabled: true
-      force: true

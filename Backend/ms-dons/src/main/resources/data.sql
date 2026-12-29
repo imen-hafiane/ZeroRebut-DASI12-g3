@@ -1,4 +1,4 @@
--- Données de test pour ms-dons (syntaxe H2)
+-- Données de test pour ms-dons (syntaxe H2) : chargées par les tests seulement, pas sur MySQL
 
 INSERT INTO dons (titre, description, quantite, unite, type_don, statut, donateur_id, donateur_nom, adresse_collecte, date_creation, date_expiration)
 VALUES 

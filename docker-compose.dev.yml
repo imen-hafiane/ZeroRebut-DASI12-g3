@@ -1,4 +1,5 @@
-# Services d'infrastructure pour le développement local
+# Infrastructure seule, pour lancer les services depuis l'IDE ou scripts/demarrer.ps1
+# Application complète : docker-compose.yml, qui inclut ce fichier
 # Lancer : docker compose -f docker-compose.dev.yml up -d
 # Arrêter : docker compose -f docker-compose.dev.yml down
 services:
@@ -8,11 +9,17 @@ services:
     ports:
       - "5672:5672"     # AMQP (microservices)
       - "15672:15672"   # Interface web : http://localhost:15672 (guest / guest)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
     restart: unless-stopped
 
   mongodb:
     image: mongo:7
     container_name: zerorebut-mongodb
+    command: --wiredTigerCacheSizeGB 0.25
     ports:
       - "27017:27017"   # Base db_notifications (MS7)
     volumes:

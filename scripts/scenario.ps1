@@ -1,5 +1,5 @@
 # Scenario complet a travers la gateway : Keycloak, roles, OpenFeign et RabbitMQ.
-# Prerequis : scripts\demarrer.ps1 termine.
+# Prerequis : scripts\demarrer.ps1 termine, ou docker compose up -d --build avec tous les services healthy.
 # Usage : powershell -ExecutionPolicy Bypass -File scripts\scenario.ps1
 param(
     [string]$Gateway = 'http://localhost:8090',
@@ -148,7 +148,25 @@ $collecte.idBeneficiaire = $association.Id
 $r = Appeler POST '/api/collectes' $association.Jeton $collecte
 Verifier "l'association planifie sa collecte" ($r.Statut -eq 201 -and $r.Corps.statut -eq 'PLANIFIEE') $r.Texte
 
-Write-Host '8. Notifications : tous les services -> ms-notifications (RabbitMQ + MongoDB)'
+Write-Host '8. Signalement : ms-signalements -> ms-offres et ms-stocks (Feign)'
+$signalement = Appeler POST '/api/signalements' $client.Jeton @{
+    idOffre = $idOffre; idProduit = $idArticle; type = 'PRODUIT_ABIME'; description = 'Test'; priorite = 'ELEVEE'
+}
+if ($signalement.Statut -ne 201) { Arreter "creation du signalement : $($signalement.Texte)" }
+$idSignalement = $signalement.Corps.idSignalement
+$r = Appeler PUT "/api/signalements/$idSignalement/traiter" $client.Jeton @{ decision = 'ACCEPTE' }
+Verifier 'un client ne traite pas un signalement : 403' ($r.Statut -eq 403) $r.Texte
+$traitement = Appeler PUT "/api/signalements/$idSignalement/traiter" $admin.Jeton @{ decision = 'ACCEPTE' }
+Verifier "l'admin accepte le signalement" ($traitement.Statut -eq 200) $traitement.Texte
+$actions = "/api/traitements/$($traitement.Corps.idTraitement)/actions"
+$r = Appeler POST $actions $admin.Jeton @{ typeAction = 'SUSPENDRE_OFFRE'; idEntiteCible = $idOffre; motif = 'Test' }
+$statut = (Appeler GET "/api/offres/$idOffre").Corps.statut
+Verifier "l'offre est suspendue" ($r.Corps.statut -eq 'EXECUTEE' -and $statut -eq 'SUSPENDUE') "action = $($r.Corps.statut), offre = $statut $($r.Texte)"
+$r = Appeler POST $actions $admin.Jeton @{ typeAction = 'BLOQUER_LOT'; idEntiteCible = $idArticle; motif = 'Test' }
+$statut = (Appeler GET "/api/v1/stocks/$idArticle" $commercant.Jeton).Corps.statut
+Verifier 'le lot est bloque' ($r.Corps.statut -eq 'EXECUTEE' -and $statut -eq 'BLOQUE') "action = $($r.Corps.statut), lot = $statut $($r.Texte)"
+
+Write-Host '9. Notifications : tous les services -> ms-notifications (RabbitMQ + MongoDB)'
 $types = @()
 for ($i = 0; $i -lt 5; $i++) {
     Start-Sleep -Seconds 2

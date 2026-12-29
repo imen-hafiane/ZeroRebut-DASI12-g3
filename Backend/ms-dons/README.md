@@ -126,8 +126,8 @@ Content-Type: application/json
 
 | Variable      | Défaut    | Description                     |
 |---------------|-----------|---------------------------------|
-| DB_USER       | root      | Utilisateur MySQL               |
-| DB_PASSWORD   | (vide)    | Mot de passe MySQL              |
+| MYSQL_USER    | root      | Utilisateur MySQL               |
+| MYSQL_PASSWORD | (vide)    | Mot de passe MySQL              |
 | MYSQL_HOST    | localhost | Hôte de la base de données      |
 | MYSQL_PORT    | 3306      | Port MySQL                      |
 | CONFIG_HOST   | localhost | Hôte du Config Server           |

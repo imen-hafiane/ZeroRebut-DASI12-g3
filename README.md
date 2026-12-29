@@ -29,7 +29,7 @@ Une application web complète pour la gestion et le partage des dons alimentaire
 - 11 endpoints fonctionnels
 - Validation des données
 - Gestion centralisée des erreurs
-- Configuration flexible (H2 ou MySQL)
+- Données dans MySQL
 
 ✅ **Interface Utilisateur**
 - Navigation claire et intuitive
@@ -43,7 +43,7 @@ Une application web complète pour la gestion et le partage des dons alimentaire
 - Node.js 18+ et npm
 - Java 17+
 - Maven
-- MySQL 8.0 (optionnel, H2 par défaut)
+- MySQL 8.0
 
 ### 1. Backend - Démarrer les services
 
@@ -149,29 +149,16 @@ const gatewayUrl = 'http://localhost:8080';
 ```
 
 ### Backend (config-server/src/main/resources/config/ms-dons.yml)
-```yaml
-# H2 (Développement)
-spring:
-  datasource:
-    url: jdbc:h2:mem:zerorebut_dons
+Base MySQL `db_dons`, créée automatiquement. Connexion par les variables `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER` et `MYSQL_PASSWORD`.
 
-# MySQL (Production) - À activer si nécessaire
-# spring:
-#   datasource:
-#     url: jdbc:mysql://localhost:3306/zerorebut_dons
-```
+## 🗄️ Bases de données
 
-## 🗄️ Base de Données
+| Service | Base |
+|---|---|
+| ms-stocks, ms-offres, ms-reservations, ms-dons, ms-collecte, ms-signalements | MySQL : `db_stocks`, `db_offres`, `db_reservations`, `db_dons`, `db_collectes`, `db_signalements` |
+| ms-notifications | MongoDB : `db_notifications` |
 
-### H2 (Développement - Prêt à l'emploi)
-- Base de données en mémoire
-- Pré-chargée avec 5 dons de test
-- Console: http://localhost:8084/h2-console (après démarrage de ms-dons)
-
-### MySQL (Production - Optionnel)
-1. Créer la base: `CREATE DATABASE zerorebut_dons;`
-2. Mettre à jour ms-dons.yml avec les credentials
-3. Redémarrer ms-dons
+Chaque microservice a sa propre base : aucun ne lit directement celle d'un autre.
 
 ## 🧪 Tests
 
@@ -253,6 +240,19 @@ Pour plus d'informations, consulter:
 ---
 
 **🎉 Prêt à utiliser! Lancez `npm start` dans le Frontend et profitez de la plateforme ZeroRebut!**
+
+## 🐳 Tout lancer avec Docker Compose
+
+Seul Docker Desktop est nécessaire. Le premier lancement est long (images et dépendances à télécharger).
+
+```
+docker compose up -d --build
+docker compose ps
+```
+
+Quand tous les services sont `healthy` : gateway http://localhost:8090, Eureka http://localhost:8761, Keycloak http://localhost:8180, RabbitMQ http://localhost:15672, MySQL sur le port 3307.
+
+`docker compose down` arrête tout ; `docker compose down -v` efface aussi les données.
 
 ## 🧪 Tester le backend (Windows)
 
