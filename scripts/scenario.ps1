@@ -60,7 +60,12 @@ for ($i = 0; $i -lt 30 -and $manquants; $i++) {
 if ($manquants) { Arreter "services absents d'Eureka : $($manquants -join ', ')" }
 Verifier 'tous les services sont inscrits' $true
 # La gateway et Feign relisent la liste d'Eureka toutes les 30 secondes
-for ($i = 0; $i -lt 20; $i++) { if ((Appeler GET '/api/offres').Statut -eq 200) { break }; Start-Sleep -Seconds 4 }
+foreach ($route in 'offres', 'v1/stocks', 'reservations', 'dons', 'collectes', 'signalements', 'notifications') {
+    for ($i = 0; $i -lt 25; $i++) {
+        if ((Appeler GET "/api/$route").Statut -notin 0, 500, 502, 503, 504) { break }
+        Start-Sleep -Seconds 4
+    }
+}
 
 Write-Host '2. Keycloak'
 # 'Started' dans Docker ne veut pas dire pret : Keycloak met jusqu'a une minute a demarrer

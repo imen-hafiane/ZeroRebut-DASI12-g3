@@ -86,6 +86,10 @@ jobs:
       - uses: actions/checkout@v6
       - name: Construire et démarrer l'application
         run: docker compose up -d --build --wait --wait-timeout 600
+      # Eureka diffuse la liste des services toutes les 30 s : sans attente, un service
+      # tout juste démarré ne trouve pas encore ceux qu'il appelle avec Feign
+      - name: Attendre que les services se trouvent entre eux
+        run: sleep 90
       - name: Tester à travers la gateway
         shell: pwsh
         run: ./scripts/scenario.ps1
