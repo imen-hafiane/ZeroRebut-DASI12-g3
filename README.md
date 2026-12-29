@@ -1,5 +1,7 @@
 # 🎁 ZeroRebut - Plateforme de Gestion des Dons
 
+[![CI](https://github.com/imen-hafiane/ZeroRebut-DASI12-g3/actions/workflows/ci.yml/badge.svg)](https://github.com/imen-hafiane/ZeroRebut-DASI12-g3/actions/workflows/ci.yml)
+
 Une application web complète pour la gestion et le partage des dons alimentaires et non-alimentaires, développée avec **Angular** (Frontend) et **Spring Boot** (Backend microservices).
 
 ## 🏗️ Architecture

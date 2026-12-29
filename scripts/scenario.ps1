@@ -63,6 +63,13 @@ Verifier 'tous les services sont inscrits' $true
 for ($i = 0; $i -lt 20; $i++) { if ((Appeler GET '/api/offres').Statut -eq 200) { break }; Start-Sleep -Seconds 4 }
 
 Write-Host '2. Keycloak'
+# 'Started' dans Docker ne veut pas dire pret : Keycloak met jusqu'a une minute a demarrer
+$pret = $false
+for ($i = 0; $i -lt 45 -and -not $pret; $i++) {
+    try { $pret = (Invoke-RestMethod "$Keycloak/realms/foodsave" -TimeoutSec 5).realm -eq 'foodsave' } catch { }
+    if (-not $pret) { Start-Sleep -Seconds 4 }
+}
+if (-not $pret) { Arreter 'Keycloak ne repond pas. Voir : docker compose logs --tail 40 keycloak' }
 $commercant = Connecter 'commercant'; $client = Connecter 'consommateur'; $association = Connecter 'association'; $admin = Connecter 'admin'
 foreach ($u in @(@('commercant', $commercant, 'COMMERCANT'), @('consommateur', $client, 'CONSOMMATEUR'), @('association', $association, 'ASSOCIATION'))) {
     Verifier "$($u[0]) : identifiant et role dans le jeton" ([bool]$u[1].Id -and $u[1].Roles -contains $u[2]) "id=$($u[1].Id) roles=$($u[1].Roles -join ',')"

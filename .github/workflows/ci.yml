@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un nouveau push annule l'exécution précédente de la même branche
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spring:
+    name: Tests ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - config-server
+          - eureka-server
+          - api-gateway
+          - ms-stocks
+          - ms-offres
+          - ms-reservations
+          - ms-dons
+          - ms-collecte
+          - ms-signalements
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+          cache-dependency-path: Backend/${{ matrix.service }}/pom.xml
+      - run: mvn -B -ntp -f Backend/${{ matrix.service }}/pom.xml package
+
+  nestjs:
+    name: Tests ms-notifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Backend/ms-notifications
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Backend/ms-notifications/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  scenario:
+    name: Scénario complet (Docker Compose)
+    needs: [spring, nestjs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - name: Construire et démarrer l'application
+        run: docker compose up -d --build --wait --wait-timeout 600
+      - name: Tester à travers la gateway
+        shell: pwsh
+        run: ./scripts/scenario.ps1
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: |
+          docker compose ps -a
+          docker compose logs --tail 80
