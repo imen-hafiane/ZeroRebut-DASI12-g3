@@ -88,6 +88,9 @@ class SecurityConfigTest {
         registry.add("spring.cloud.gateway.routes[2].id", () -> "ms-signalements");
         registry.add("spring.cloud.gateway.routes[2].uri", () -> uri);
         registry.add("spring.cloud.gateway.routes[2].predicates[0]", () -> "Path=/api/signalements/**,/api/traitements/**");
+        registry.add("spring.cloud.gateway.routes[3].id", () -> "ms-reservations");
+        registry.add("spring.cloud.gateway.routes[3].uri", () -> uri);
+        registry.add("spring.cloud.gateway.routes[3].predicates[0]", () -> "Path=/api/reservations/**,/api/commandes/**,/api/paiements/**");
     }
 
     private Jwt buildJwt(String subject, String username, List<String> roles) {

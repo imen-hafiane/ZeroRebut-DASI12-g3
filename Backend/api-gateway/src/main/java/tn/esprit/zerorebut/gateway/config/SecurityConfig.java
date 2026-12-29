@@ -67,7 +67,7 @@ public class SecurityConfig {
                         .hasAnyRole("COMMERCANT", "ADMIN")
 
                         // MS3 · Réservations et commandes
-                        .pathMatchers("/api/reservations/**", "/api/commandes/**")
+                        .pathMatchers("/api/reservations/**", "/api/commandes/**", "/api/paiements/**")
                         .hasAnyRole("CONSOMMATEUR", "COMMERCANT", "ADMIN")
 
                         // MS4 · Dons alimentaires

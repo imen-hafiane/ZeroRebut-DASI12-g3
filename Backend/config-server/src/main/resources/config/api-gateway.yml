@@ -24,7 +24,7 @@ spring:
         - id: ms-reservations
           uri: lb://ms-reservations
           predicates:
-            - Path=/api/reservations/**,/api/commandes/**
+            - Path=/api/reservations/**,/api/commandes/**,/api/paiements/**
         - id: ms-dons
           uri: lb://ms-dons
           predicates:
