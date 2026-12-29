@@ -20,6 +20,8 @@ public interface IStockService {
 
     void delete(Long id);
 
+    ArticleStockResponseDTO bloquerLot(Long idArticle);
+
     // Services Anti-Gaspillage & Alertes
     List<ArticleStockResponseDTO> getArticlesProchesPeremption(Long idCommercant, int jours);
 
