@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.zerorebut.reservations.domain.Reservation;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
 import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
+import tn.esprit.zerorebut.reservations.messaging.ReservationAnnulee;
 import tn.esprit.zerorebut.reservations.messaging.ReservationConfirmee;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
@@ -166,6 +167,10 @@ public class ReservationService {
         }
 
         reservationRepository.delete(reservation);
+
+        if (reservation.getStatut() == StatutReservation.CONFIRMEE) {
+            evenements.publishEvent(new ReservationAnnulee(id));
+        }
 
         // Une réservation expirée a déjà rendu ses paniers
         if (reservation.getStatut() != StatutReservation.EXPIREE) {

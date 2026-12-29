@@ -1,6 +1,7 @@
 
 package tn.esprit.zerorebut.reservations.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,6 +10,7 @@ import tn.esprit.zerorebut.reservations.domain.Reservation;
 import tn.esprit.zerorebut.reservations.domain.StatutCommande;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
 import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
+import tn.esprit.zerorebut.reservations.messaging.ReservationAnnulee;
 import tn.esprit.zerorebut.reservations.repository.AnnulationRepository;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
@@ -21,14 +23,17 @@ public class AnnulationService {
     private final AnnulationRepository annulationRepository;
     private final ReservationRepository reservationRepository;
     private final PaniersService paniersService;
+    private final ApplicationEventPublisher evenements;
 
     public AnnulationService(
             AnnulationRepository annulationRepository,
             ReservationRepository reservationRepository,
-            PaniersService paniersService) {
+            PaniersService paniersService,
+            ApplicationEventPublisher evenements) {
         this.annulationRepository = annulationRepository;
         this.reservationRepository = reservationRepository;
         this.paniersService = paniersService;
+        this.evenements = evenements;
     }
 
     // Annuler une réservation
@@ -90,6 +95,12 @@ public class AnnulationService {
 
         Annulation annulationEnregistree =
                 annulationRepository.save(annulation);
+
+        // MS5 n'a préparé une collecte que si la réservation était confirmée
+        if (reservation.getStatut() == StatutReservation.CONFIRMEE) {
+            evenements.publishEvent(
+                    new ReservationAnnulee(reservation.getIdReservation()));
+        }
 
         reservation.setAnnulation(annulationEnregistree);
         reservation.setStatut(StatutReservation.ANNULEE);

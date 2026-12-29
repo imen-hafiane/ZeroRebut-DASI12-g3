@@ -145,6 +145,13 @@ public class CollecteService {
         return CollecteMapper.versVue(c);
     }
 
+    /** Réservation ou don annulé dans MS3 / MS4. Une remise déjà faite ou manquée reste dans l'historique. */
+    public void annulerParReference(TypeCollecte type, Long reference) {
+        collectes.findByTypeAndReferenceExterne(type, reference)
+                .filter(c -> c.statut != RECUPEREE && c.statut != NON_RECUPEREE)
+                .ifPresent(c -> annuler(c.id));
+    }
+
     public void cloreCreneaux() {
         List<StatutCollecte> ouverts = List.of(PLANIFIEE, EN_ATTENTE_RETRAIT);
         for (Long id : collectes.idsExpires(ouverts, Instant.now(), org.springframework.data.domain.PageRequest.of(0, 100))) {

@@ -11,6 +11,7 @@ import tn.esprit.zerorebut.msdons.entity.StatutDon;
 import tn.esprit.zerorebut.msdons.entity.TypeDon;
 import tn.esprit.zerorebut.msdons.exception.ResourceNotFoundException;
 import tn.esprit.zerorebut.msdons.mapper.DonMapper;
+import tn.esprit.zerorebut.msdons.messaging.AttributionDonAnnulee;
 import tn.esprit.zerorebut.msdons.messaging.DonAttribue;
 import tn.esprit.zerorebut.msdons.repository.AttributionDonRepository;
 import tn.esprit.zerorebut.msdons.repository.DonRepository;
@@ -94,6 +95,9 @@ public class DonService {
         verifierChangementStatut(existingDon.getStatut(), donDTO.getStatut());
         int ancienneQuantite = stockDonService.quantiteRetenue(existingDon);
         donMapper.updateEntityFromDTO(donDTO, existingDon);
+        if (existingDon.getStatut() == StatutDon.ANNULE) {
+            annulerAttribution(existingDon);
+        }
         Don updatedDon = donRepository.save(existingDon);
         stockDonService.ajuster(updatedDon, ancienneQuantite, stockDonService.quantiteRetenue(updatedDon));
         return donMapper.toDTO(updatedDon);
@@ -134,6 +138,14 @@ public class DonService {
         return donMapper.toDTO(updatedDon);
     }
 
+    /** Prévient MS5 que la collecte prévue n'aura pas lieu. */
+    private void annulerAttribution(Don don) {
+        if (don.getIdAttributionDon() != null) {
+            evenements.publishEvent(new AttributionDonAnnulee(don.getIdAttributionDon()));
+            don.setIdAttributionDon(null);
+        }
+    }
+
     public DonDTO annulerReservation(Long id) {
         Don don = donRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Don non trouvé avec l'ID: " + id));
@@ -146,7 +158,7 @@ public class DonService {
         don.setReserveParId(null);
         don.setReserveParNom(null);
         don.setDateReservation(null);
-        don.setIdAttributionDon(null);
+        annulerAttribution(don);
         
         Don updatedDon = donRepository.save(don);
         return donMapper.toDTO(updatedDon);
@@ -155,6 +167,9 @@ public class DonService {
     public void deleteDon(Long id) {
         Don don = donRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Don non trouvé avec l'ID: " + id));
+        if (don.getStatut() == StatutDon.RESERVE) {
+            annulerAttribution(don);
+        }
         donRepository.delete(don);
 
         // Un don déjà collecté ou distribué a quitté le stock : rien à rendre

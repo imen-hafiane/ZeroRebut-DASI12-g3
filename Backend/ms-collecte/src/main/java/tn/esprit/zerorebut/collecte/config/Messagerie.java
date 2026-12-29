@@ -45,19 +45,28 @@ class Messagerie {
         var entrees = QueueBuilder.durable(FILE).deadLetterExchange("").deadLetterRoutingKey(FILE + ".erreurs").build();
         return new Declarables(exchange, entrees, QueueBuilder.durable(FILE + ".erreurs").build(),
                 BindingBuilder.bind(entrees).to(exchange).with("ReservationConfirmee"),
-                BindingBuilder.bind(entrees).to(exchange).with("DonAttribue"));
+                BindingBuilder.bind(entrees).to(exchange).with("DonAttribue"),
+                BindingBuilder.bind(entrees).to(exchange).with("ReservationAnnulee"),
+                BindingBuilder.bind(entrees).to(exchange).with("AttributionDonAnnulee"));
     }
 
     @RabbitListener(queues=FILE)
     void recevoir(Message message) throws Exception {
         JsonNode donnees = json.readTree(message.getBody());
-        boolean commande = switch (message.getMessageProperties().getReceivedRoutingKey()) {
-            case "ReservationConfirmee" -> true;
-            case "DonAttribue" -> false;
-            default -> throw new IllegalArgumentException("Événement inconnu");
-        };
-        service.preparer(commande ? TypeCollecte.COMMANDE : TypeCollecte.DON,
-                identifiant(donnees, commande ? "idReservation" : "idAttributionDon"),
+        String evenement = message.getMessageProperties().getReceivedRoutingKey();
+        switch (evenement) {
+            case "ReservationConfirmee" -> preparer(TypeCollecte.COMMANDE, "idReservation", donnees);
+            case "DonAttribue" -> preparer(TypeCollecte.DON, "idAttributionDon", donnees);
+            case "ReservationAnnulee" ->
+                    service.annulerParReference(TypeCollecte.COMMANDE, identifiant(donnees, "idReservation"));
+            case "AttributionDonAnnulee" ->
+                    service.annulerParReference(TypeCollecte.DON, identifiant(donnees, "idAttributionDon"));
+            default -> throw new IllegalArgumentException("Événement inconnu : " + evenement);
+        }
+    }
+
+    private void preparer(TypeCollecte type, String reference, JsonNode donnees) {
+        service.preparer(type, identifiant(donnees, reference),
                 utilisateur(donnees, "idBeneficiaire"), utilisateur(donnees, "idCommercant"));
     }
 

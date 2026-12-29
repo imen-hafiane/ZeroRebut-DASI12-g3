@@ -73,6 +73,14 @@ class ParcoursTest {
         poster("/api/collectes/"+id+"/annulation", Map.of()).andExpect(jsonPath("$.statut").value("ANNULEE"));
         assertEquals(0, creneaux.findById(creneau).orElseThrow().placesReservees);
     }
+    @Test void annulationParReferenceLibereLeCreneau() throws Exception {
+        long creneau = plage();
+        long id = id(poster("/api/collectes", demande(creneau,401,false)), "idCollecte");
+        service.annulerParReference(TypeCollecte.COMMANDE, 401L);
+        service.annulerParReference(TypeCollecte.COMMANDE, 999L); // inconnue : ignorée
+        assertEquals(StatutCollecte.ANNULEE, collectes.findById(id).orElseThrow().statut);
+        assertEquals(0, creneaux.findById(creneau).orElseThrow().placesReservees);
+    }
     @Test void retraitExpire() throws Exception {
         long creneau = plage();
         long collecte = id(poster("/api/collectes",demande(creneau,301,false)), "idCollecte");
