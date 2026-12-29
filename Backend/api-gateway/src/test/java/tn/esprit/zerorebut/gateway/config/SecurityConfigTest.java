@@ -1,0 +1,199 @@
+package tn.esprit.zerorebut.gateway.config;
+
+import com.sun.net.httpserver.HttpServer;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.reactive.AutoConfigureWebTestClient;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.reactive.server.WebTestClient;
+import reactor.core.publisher.Mono;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.when;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureWebTestClient
+class SecurityConfigTest {
+
+    private static HttpServer backendStub;
+    private static int backendPort;
+
+    @Autowired
+    private WebTestClient webTestClient;
+
+    @Autowired
+    private SecurityConfig securityConfig;
+
+    @MockBean
+    private ReactiveJwtDecoder jwtDecoder;
+
+    @BeforeAll
+    static void startStubBackend() throws IOException {
+        backendStub = HttpServer.create(new InetSocketAddress(0), 0);
+        backendStub.createContext("/", exchange -> {
+            String userId = exchange.getRequestHeaders().getFirst("X-User-Id");
+            String username = exchange.getRequestHeaders().getFirst("X-User-Username");
+            String roles = exchange.getRequestHeaders().getFirst("X-User-Roles");
+            String body = String.format("{\"userId\":\"%s\",\"username\":\"%s\",\"roles\":\"%s\"}",
+                    userId == null ? "" : userId,
+                    username == null ? "" : username,
+                    roles == null ? "" : roles);
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+        backendStub.start();
+        backendPort = backendStub.getAddress().getPort();
+    }
+
+    @AfterAll
+    static void stopStubBackend() {
+        if (backendStub != null) {
+            backendStub.stop(0);
+        }
+    }
+
+    @DynamicPropertySource
+    static void configureGatewayRoutes(DynamicPropertyRegistry registry) {
+        String uri = "http://localhost:" + backendPort;
+        registry.add("spring.cloud.gateway.routes[0].id", () -> "ms-stocks");
+        registry.add("spring.cloud.gateway.routes[0].uri", () -> uri);
+        registry.add("spring.cloud.gateway.routes[0].predicates[0]", () -> "Path=/api/v1/stocks/**,/api/stocks/**,/api/produits/**,/api/lots/**");
+        registry.add("spring.cloud.gateway.routes[1].id", () -> "ms-offres");
+        registry.add("spring.cloud.gateway.routes[1].uri", () -> uri);
+        registry.add("spring.cloud.gateway.routes[1].predicates[0]", () -> "Path=/api/offres/**,/api/paniers/**,/api/categories/**");
+        registry.add("spring.cloud.gateway.routes[2].id", () -> "ms-signalements");
+        registry.add("spring.cloud.gateway.routes[2].uri", () -> uri);
+        registry.add("spring.cloud.gateway.routes[2].predicates[0]", () -> "Path=/api/signalements/**,/api/traitements/**");
+    }
+
+    private Jwt buildJwt(String subject, String username, List<String> roles) {
+        return Jwt.withTokenValue("token-" + subject)
+                .header("alg", "RS256")
+                .subject(subject)
+                .claim("preferred_username", username)
+                .claim("realm_access", Map.of("roles", roles))
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(3600))
+                .build();
+    }
+
+    @Test
+    @DisplayName("Convertisseur JWT extrait les rôles Keycloak realm_access.roles")
+    void shouldExtractRealmRolesFromJwt() {
+        Jwt jwt = buildJwt("sub-123", "nour", List.of("COMMERCANT", "ADMIN"));
+        AbstractAuthenticationToken auth = securityConfig.keycloakJwtAuthenticationConverter().convert(jwt).block();
+
+        assertThat(auth).isNotNull();
+        assertThat(auth.getName()).isEqualTo("sub-123");
+        Set<String> authorities = auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toSet());
+        assertThat(authorities).containsExactlyInAnyOrder("ROLE_COMMERCANT", "ROLE_ADMIN");
+    }
+
+    @Test
+    @DisplayName("GET /actuator/health et GET /api/offres sont accessibles sans jeton")
+    void shouldPermitPublicEndpoints() {
+        webTestClient.get().uri("/actuator/health")
+                .exchange()
+                .expectStatus().isOk();
+
+        webTestClient.get().uri("/api/offres")
+                .exchange()
+                .expectStatus().isOk();
+    }
+
+    @Test
+    @DisplayName("GET /api/offres anonyme supprime les en-têtes X-User-* usurpés par le client")
+    void shouldStripSpoofedUserHeadersOnAnonymousRequest() {
+        webTestClient.get().uri("/api/offres")
+                .header("X-User-Id", "fake-admin-id")
+                .header("X-User-Username", "fake-admin")
+                .header("X-User-Roles", "ROLE_ADMIN")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo("")
+                .jsonPath("$.username").isEqualTo("")
+                .jsonPath("$.roles").isEqualTo("");
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/stocks sans jeton retourne 401 Unauthorized")
+    void shouldRejectUnauthenticatedStockRequest() {
+        webTestClient.get().uri("/api/v1/stocks")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/stocks autorisé pour COMMERCANT et propage X-User-*")
+    void shouldAllowCommercantToCreateStockAndPropagateHeaders() {
+        Jwt jwt = buildJwt("kc-commercant-1", "commercant", List.of("COMMERCANT"));
+        when(jwtDecoder.decode("commercant-token")).thenReturn(Mono.just(jwt));
+
+        webTestClient.post().uri("/api/v1/stocks")
+                .headers(headers -> headers.setBearerAuth("commercant-token"))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo("kc-commercant-1")
+                .jsonPath("$.username").isEqualTo("commercant")
+                .jsonPath("$.roles").isEqualTo("ROLE_COMMERCANT");
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/stocks refusé (403 Forbidden) pour CONSOMMATEUR")
+    void shouldForbidConsommateurFromCreatingStock() {
+        Jwt jwt = buildJwt("kc-client-1", "consommateur", List.of("CONSOMMATEUR"));
+        when(jwtDecoder.decode("client-token")).thenReturn(Mono.just(jwt));
+
+        webTestClient.post().uri("/api/v1/stocks")
+                .headers(headers -> headers.setBearerAuth("client-token"))
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    @DisplayName("Routes d'administration /api/traitements/** réservées à ADMIN")
+    void shouldRestrictTraitementsToAdmin() {
+        Jwt clientJwt = buildJwt("kc-client-1", "consommateur", List.of("CONSOMMATEUR"));
+        Jwt adminJwt = buildJwt("kc-admin-1", "admin", List.of("ADMIN"));
+        when(jwtDecoder.decode("client-token")).thenReturn(Mono.just(clientJwt));
+        when(jwtDecoder.decode("admin-token")).thenReturn(Mono.just(adminJwt));
+
+        webTestClient.post().uri("/api/traitements/1/actions")
+                .headers(headers -> headers.setBearerAuth("client-token"))
+                .exchange()
+                .expectStatus().isForbidden();
+
+        webTestClient.post().uri("/api/traitements/1/actions")
+                .headers(headers -> headers.setBearerAuth("admin-token"))
+                .exchange()
+                .expectStatus().isOk();
+    }
+}

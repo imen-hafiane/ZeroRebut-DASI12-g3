@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: ms-collecte
+  config:
+    import: configserver:http://${CONFIG_HOST:localhost}:8888
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+ms5:
+  qr-secret: ${MS5_QR_SECRET}
+  messaging: ${MS5_MESSAGING:true}
