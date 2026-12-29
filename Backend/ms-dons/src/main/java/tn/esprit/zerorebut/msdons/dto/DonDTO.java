@@ -27,7 +27,8 @@ public class DonDTO {
 
     private TypeDon typeDon = TypeDon.ALIMENTAIRE;
 
-    private StatutDon statut = StatutDon.DISPONIBLE;
+    // Pas de valeur par défaut : une mise à jour sans statut doit conserver le statut actuel
+    private StatutDon statut;
 
     @NotBlank(message = "L'ID du donateur est obligatoire")
     @Size(max = 64, message = "L'ID du donateur ne doit pas dépasser 64 caractères")
@@ -48,6 +49,9 @@ public class DonDTO {
     private String reserveParId;
 
     private String reserveParNom;
+
+    @Positive(message = "L'ID de l'article de stock doit être positif")
+    private Long idArticleStock;
 
     // Constructeurs
     public DonDTO() {}
@@ -192,5 +196,13 @@ public class DonDTO {
 
     public void setReserveParNom(String reserveParNom) {
         this.reserveParNom = reserveParNom;
+    }
+
+    public Long getIdArticleStock() {
+        return idArticleStock;
+    }
+
+    public void setIdArticleStock(Long idArticleStock) {
+        this.idArticleStock = idArticleStock;
     }
 }

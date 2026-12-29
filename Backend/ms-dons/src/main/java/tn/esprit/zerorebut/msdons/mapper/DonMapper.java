@@ -11,7 +11,7 @@ public class DonMapper {
         if (don == null) {
             return null;
         }
-        return new DonDTO(
+        DonDTO dto = new DonDTO(
                 don.getId(),
                 don.getTitre(),
                 don.getDescription(),
@@ -28,6 +28,8 @@ public class DonMapper {
                 don.getReserveParId(),
                 don.getReserveParNom()
         );
+        dto.setIdArticleStock(don.getIdArticleStock());
+        return dto;
     }
 
     public Don toEntity(DonDTO dto) {
@@ -50,6 +52,7 @@ public class DonMapper {
         don.setDateReservation(dto.getDateReservation());
         don.setReserveParId(dto.getReserveParId());
         don.setReserveParNom(dto.getReserveParNom());
+        don.setIdArticleStock(dto.getIdArticleStock());
         return don;
     }
 
@@ -66,7 +69,5 @@ public class DonMapper {
         if (dto.getDonateurNom() != null) don.setDonateurNom(dto.getDonateurNom());
         if (dto.getAdresseCollecte() != null) don.setAdresseCollecte(dto.getAdresseCollecte());
         if (dto.getDateExpiration() != null) don.setDateExpiration(dto.getDateExpiration());
-        if (dto.getReserveParId() != null) don.setReserveParId(dto.getReserveParId());
-        if (dto.getReserveParNom() != null) don.setReserveParNom(dto.getReserveParNom());
     }
 }

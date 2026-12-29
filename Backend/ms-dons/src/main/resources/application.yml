@@ -3,6 +3,13 @@ spring:
     name: ms-dons
   config:
     import: optional:configserver:http://${CONFIG_HOST:localhost}:8888
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: 2000
+            readTimeout: 4000
   http:
     encoding:
       charset: UTF-8

@@ -69,6 +69,10 @@ public class Don {
     @Column(length = 200)
     private String reserveParNom;
 
+    /** Article de MS1 d'où provient le don (null si le don ne vient pas du stock). */
+    @Column(updatable = false)
+    private Long idArticleStock;
+
     @PrePersist
     protected void onCreate() {
         dateCreation = LocalDateTime.now();
@@ -208,5 +212,13 @@ public class Don {
 
     public void setReserveParNom(String reserveParNom) {
         this.reserveParNom = reserveParNom;
+    }
+
+    public Long getIdArticleStock() {
+        return idArticleStock;
+    }
+
+    public void setIdArticleStock(Long idArticleStock) {
+        this.idArticleStock = idArticleStock;
     }
 }

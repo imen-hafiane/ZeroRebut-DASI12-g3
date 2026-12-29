@@ -25,6 +25,9 @@ public class DonService {
     @Autowired
     private DonMapper donMapper;
 
+    @Autowired
+    private StockDonService stockDonService;
+
     public List<DonDTO> getAllDons() {
         return donRepository.findAll().stream()
                 .map(donMapper::toDTO)
@@ -63,8 +66,14 @@ public class DonService {
 
     public DonDTO createDon(DonDTO donDTO) {
         Don don = donMapper.toEntity(donDTO);
+        // Champs gérés par le serveur : ne jamais les reprendre de la requête
+        don.setId(null);
+        don.setReserveParId(null);
+        don.setReserveParNom(null);
+        don.setDateReservation(null);
         don.setStatut(StatutDon.DISPONIBLE);
         Don savedDon = donRepository.save(don);
+        stockDonService.ajuster(savedDon, 0, stockDonService.quantiteRetenue(savedDon));
         return donMapper.toDTO(savedDon);
     }
 
@@ -72,9 +81,25 @@ public class DonService {
         Don existingDon = donRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Don non trouvé avec l'ID: " + id));
         
+        verifierChangementStatut(existingDon.getStatut(), donDTO.getStatut());
+        int ancienneQuantite = stockDonService.quantiteRetenue(existingDon);
         donMapper.updateEntityFromDTO(donDTO, existingDon);
         Don updatedDon = donRepository.save(existingDon);
+        stockDonService.ajuster(updatedDon, ancienneQuantite, stockDonService.quantiteRetenue(updatedDon));
         return donMapper.toDTO(updatedDon);
+    }
+
+    /** Réserver et annuler une réservation ont leurs propres endpoints. */
+    private void verifierChangementStatut(StatutDon actuel, StatutDon nouveau) {
+        if (nouveau == null || nouveau == actuel) {
+            return;
+        }
+        if (nouveau == StatutDon.RESERVE) {
+            throw new IllegalStateException("Utiliser /reserver pour réserver un don");
+        }
+        if (actuel == StatutDon.RESERVE && nouveau == StatutDon.DISPONIBLE) {
+            throw new IllegalStateException("Utiliser /annuler-reservation pour annuler une réservation");
+        }
     }
 
     public DonDTO reserverDon(Long id, String beneficiaireId, String beneficiaireNom) {
@@ -112,9 +137,13 @@ public class DonService {
     }
 
     public void deleteDon(Long id) {
-        if (!donRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Don non trouvé avec l'ID: " + id);
+        Don don = donRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Don non trouvé avec l'ID: " + id));
+        donRepository.delete(don);
+
+        // Un don déjà collecté ou distribué a quitté le stock : rien à rendre
+        if (don.getStatut() == StatutDon.DISPONIBLE || don.getStatut() == StatutDon.RESERVE) {
+            stockDonService.ajuster(don, stockDonService.quantiteRetenue(don), 0);
         }
-        donRepository.deleteById(id);
     }
 }

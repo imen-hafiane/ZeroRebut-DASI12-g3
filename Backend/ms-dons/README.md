@@ -67,6 +67,7 @@ src/main/java/tn/esprit/zerorebut/msdons/
 | dateReservation   | LocalDateTime | Date de réservation                |
 | reserveParId      | String        | Identifiant Keycloak du bénéficiaire |
 | reserveParNom     | String        | Nom du bénéficiaire                |
+| idArticleStock    | Long          | Article de ms-stocks d'où vient le don (optionnel) ; sa quantité est retirée du stock à la création |
 
 ## 🌐 Endpoints API
 
@@ -102,6 +103,7 @@ Content-Type: application/json
   "unite": "unités",
   "typeDon": "ALIMENTAIRE",
   "donateurId": "1",
+  "idArticleStock": 1,
   "donateurNom": "Boulangerie Martin",
   "adresseCollecte": "12 rue de Paris, 75001 Paris"
 }
