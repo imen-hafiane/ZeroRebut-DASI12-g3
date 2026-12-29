@@ -237,12 +237,12 @@ Messages de commit : `type(service): description`, par exemple `feat(ms-offres):
 
 | Membre | Partie principale |
 |---|---|
-| Nour (nom à compléter) | MS1 Stocks |
+| Nour Wesleti | MS1 Stocks |
 | Imen Hafiane | MS2 Offres, intégration |
 | Hiba Boussi | MS3 Réservations |
 | Ghalia Ouanane | MS4 Dons |
 | Mohamed Ali Dahmani | MS5 Collecte |
-| À compléter (`pokemon2780`) | MS6 Signalements |
-| À compléter | MS7 Notifications |
+| Salma Hadded (`pokemon2780`) | MS6 Signalements |
+| Equipe | MS7 Notifications |
 
 Projet réalisé à des fins pédagogiques à ESPRIT.
