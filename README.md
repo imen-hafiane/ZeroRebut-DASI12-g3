@@ -1,276 +1,248 @@
-# 🎁 ZeroRebut - Plateforme de Gestion des Dons
+# ZeroRebut · Plateforme anti-gaspillage alimentaire
 
 [![CI](https://github.com/imen-hafiane/ZeroRebut-DASI12-g3/actions/workflows/ci.yml/badge.svg)](https://github.com/imen-hafiane/ZeroRebut-DASI12-g3/actions/workflows/ci.yml)
 
-Une application web complète pour la gestion et le partage des dons alimentaires et non-alimentaires, développée avec **Angular** (Frontend) et **Spring Boot** (Backend microservices).
+Projet Applications Web Distribuées · Classe 4DAS-I12 · Groupe 3 · ESPRIT 2026-2027
 
-## 🏗️ Architecture
+ZeroRebut met en relation des **commerçants**, des **consommateurs** et des **associations** : vente de paniers à prix réduit, dons alimentaires et retrait sécurisé par QR code.
 
-### Backend Microservices (Spring Boot)
-- **Config Server** (port 8888) - Configuration centralisée
-- **Eureka Server** (port 8761) - Service discovery
-- **API Gateway** (port 8080) - Routage des requêtes
-- **ms-dons** (port 8084) - Microservice de gestion des dons
+## Sommaire
 
-### Frontend (Angular 18)
-- **Port 4200** - Application web responsive
-- Interfacecomplet pour CRUD des dons
-- Filtrage avancé et recherche
-- Formulaires validés
-- Design modern et intuitif
+1. [Architecture](#architecture)
+2. [Microservices](#microservices)
+3. [Technologies](#technologies)
+4. [Démarrage rapide](#démarrage-rapide)
+5. [Comptes de démonstration](#comptes-de-démonstration)
+6. [Documentation des API](#documentation-des-api)
+7. [Sécurité](#sécurité)
+8. [Communication entre les microservices](#communication-entre-les-microservices)
+9. [Tests](#tests)
+10. [Développement sans Docker](#développement-sans-docker)
+11. [Structure du dépôt](#structure-du-dépôt)
+12. [Problèmes fréquents](#problèmes-fréquents)
+13. [Contribuer](#contribuer)
+14. [Équipe](#équipe)
 
-## 📋 Fonctionnalités
+## Architecture
 
-✅ **Gestion Complète des Dons**
-- Créer, lire, modifier, supprimer des dons
-- Filtrer par type, statut, donateur, bénéficiaire
-- Recherche par libellé et description
-- Gestion des informations donateur et bénéficiaire
+```mermaid
+flowchart TB
+    front["Frontend Angular (à venir)"] --> gateway
+    front -. connexion .-> keycloak["Keycloak"]
+    gateway["API Gateway"]
+    gateway -. vérifie le jeton .-> keycloak
 
-✅ **API REST Complète**
-- 11 endpoints fonctionnels
-- Validation des données
-- Gestion centralisée des erreurs
-- Données dans MySQL
+    gateway --> stocks["MS1 Stocks"]
+    gateway --> offres["MS2 Offres"]
+    gateway --> reservations["MS3 Réservations"]
+    gateway --> dons["MS4 Dons"]
+    gateway --> collecte["MS5 Collecte"]
+    gateway --> signalements["MS6 Signalements"]
+    gateway --> notifications["MS7 Notifications"]
 
-✅ **Interface Utilisateur**
-- Navigation claire et intuitive
-- Pages : Accueil, Liste, Détail, Créer/Modifier
-- Filtres et recherche en temps réel
-- Responsive design (mobile, tablet, desktop)
+    offres & reservations & dons & collecte & signalements ==> rabbit{{"RabbitMQ"}}
+    rabbit ==> collecte & notifications
 
-## 🚀 Démarrage Rapide
-
-### Prérequis
-- Node.js 18+ et npm
-- Java 17+
-- Maven
-- MySQL 8.0
-
-### 1. Backend - Démarrer les services
-
-```bash
-# Terminal 1 - Config Server
-cd Backend/config-server
-mvn spring-boot:run
-
-# Terminal 2 - Eureka Server
-cd Backend/eureka-server
-mvn spring-boot:run
-
-# Terminal 3 - API Gateway
-cd Backend/api-gateway
-mvn spring-boot:run
-
-# Terminal 4 - ms-dons
-cd Backend/ms-dons
-mvn spring-boot:run
+    stocks & offres & reservations & dons & collecte & signalements --- mysql[("MySQL")]
+    notifications --- mongo[("MongoDB")]
 ```
 
-**Vérification**:
-- Config Server: http://localhost:8888
-- Eureka: http://localhost:8761
-- API Gateway: http://localhost:8080
-- ms-dons: http://localhost:8084/api/dons
+Tous les services s'inscrivent dans **Eureka** et lisent leur configuration dans le **Config Server**. Les appels directs entre services (OpenFeign) sont détaillés [plus bas](#communication-entre-les-microservices).
 
-### 2. Frontend - Démarrer l'application Angular
+## Microservices
 
-```bash
-cd Frontend
+| Service | Rôle | Port | Base |
+|---|---|---|---|
+| config-server | Configuration centralisée | 8888 | |
+| eureka-server | Annuaire des services | 8761 | |
+| api-gateway | Point d'entrée unique, sécurité, Swagger | 8090 | |
+| ms-stocks (MS1) | Articles, péremption, mouvements de stock | 8081 | MySQL `db_stocks` |
+| ms-offres (MS2) | Paniers à prix réduit et leur cycle de vie | 8082 | MySQL `db_offres` |
+| ms-reservations (MS3) | Réservations, commandes, paiement sur place | 8083 | MySQL `db_reservations` |
+| ms-dons (MS4) | Dons aux associations | 8084 | MySQL `db_dons` |
+| ms-collecte (MS5) | Créneaux, QR code de retrait, remise | 8085 | MySQL `db_collectes` |
+| ms-signalements (MS6) | Signalements et actions correctives | 8086 | MySQL `db_signalements` |
+| ms-notifications (MS7) | Notifications et historique des événements | 8087 | MongoDB `db_notifications` |
 
-# Installer les dépendances (première fois)
-npm install
+Chaque microservice a sa propre base : aucun ne lit celle d'un autre.
 
-# Lancer le serveur de développement
-npm start
-# ou
-ng serve -o
-```
+## Technologies
 
-L'application s'ouvrira automatiquement sur http://localhost:4200
-
-## 📂 Structure du Projet
-
-```
-ZeroRebut-DASI12-g3/
-├── Backend/
-│   ├── config-server/          # Configuration centralisée
-│   ├── eureka-server/          # Service discovery
-│   ├── api-gateway/            # API Gateway
-│   └── ms-dons/                # Microservice dons
-├── Frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── core/           # Services, models, interceptors
-│   │   │   ├── features/       # Pages des dons, home
-│   │   │   ├── shared/         # Navbar, composants réutilisables
-│   │   │   ├── app.component.ts
-│   │   │   ├── app.config.ts
-│   │   │   └── app.routes.ts
-│   │   ├── styles.css          # Styles globaux
-│   │   ├── index.html
-│   │   └── main.ts
-│   ├── angular.json
-│   ├── package.json
-│   └── tsconfig.json
-├── Documentation/              # Guides et documentation
-├── .gitignore
-└── README.md
-```
-
-## 🔗 Routes Principales
-
-| Route | Description |
-|-------|-----------|
-| `/` | Accueil |
-| `/dons` | Liste tous les dons |
-| `/dons/new` | Créer un nouveau don |
-| `/dons/:id` | Détail d'un don |
-| `/dons/:id/edit` | Modifier un don |
-
-## 📡 API Endpoints (ms-dons)
-
-```
-GET    /api/dons                          # Récupérer tous les dons
-GET    /api/dons/{id}                     # Récupérer un don par ID
-GET    /api/dons/statut/{statut}          # Filtrer par statut
-GET    /api/dons/type/{type}              # Filtrer par type
-GET    /api/dons/donateur/{email}         # Filtrer par donateur
-GET    /api/dons/beneficiaire/{email}     # Filtrer par bénéficiaire
-POST   /api/dons                          # Créer un don
-PUT    /api/dons/{id}                     # Modifier un don
-DELETE /api/dons/{id}                     # Supprimer un don
-```
-
-## 🛠️ Configuration
-
-### Frontend (src/app/core/interceptors/api.interceptor.ts)
-```typescript
-// URL de l'API Gateway
-const gatewayUrl = 'http://localhost:8080';
-```
-
-### Backend (config-server/src/main/resources/config/ms-dons.yml)
-Base MySQL `db_dons`, créée automatiquement. Connexion par les variables `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER` et `MYSQL_PASSWORD`.
-
-## 🗄️ Bases de données
-
-| Service | Base |
+| Domaine | Outils |
 |---|---|
-| ms-stocks, ms-offres, ms-reservations, ms-dons, ms-collecte, ms-signalements | MySQL : `db_stocks`, `db_offres`, `db_reservations`, `db_dons`, `db_collectes`, `db_signalements` |
-| ms-notifications | MongoDB : `db_notifications` |
+| Backend | Java 17, Spring Boot 3.3, Spring Cloud (Gateway, Config, Eureka, OpenFeign) |
+| Microservice MS7 | Node.js 22, NestJS 11, Mongoose |
+| Données | MySQL 8, MongoDB 7 |
+| Messages | RabbitMQ 3 |
+| Sécurité | Keycloak 25 (OAuth2, JWT) |
+| Déploiement et tests | Docker Compose, GitHub Actions |
 
-Chaque microservice a sa propre base : aucun ne lit directement celle d'un autre.
+## Démarrage rapide
 
-## 🧪 Tests
-
-### Tester l'API avec curl
-```bash
-# Récupérer tous les dons
-curl http://localhost:8080/api/dons
-
-# Créer un don
-curl -X POST http://localhost:8080/api/dons \
-  -H "Content-Type: application/json" \
-  -d '{...}'
-
-# Récupérer un don
-curl http://localhost:8080/api/dons/1
-```
-
-### Avec Postman
-- Importez la collection: `Backend/ms-dons/postman-collection.json`
-- Testez les 20+ endpoints pré-configurés
-
-### Frontend
-```bash
-ng test     # Lancer les tests unitaires
-ng e2e      # Tests end-to-end
-```
-
-## 📚 Documentation
-
-Voir le dossier `Documentation/`:
-- `README-LANCEMENT.md` - Guide complet de démarrage
-- `QUICK-START.md` - Démarrage en 5 minutes
-- `ARCHITECTURE.md` - Diagrammes et architecture
-- `README.md` - Documentation du ms-dons
-
-## ⚙️ Troubleshooting
-
-| Problème | Solution |
-|----------|----------|
-| Port en utilisation | Changer le port ou tuer le processus |
-| Erreur CORS | Vérifier la configuration API Gateway |
-| Base de données vide | Vérifier data.sql, redémarrer ms-dons |
-| Angular ne démarre pas | `npm install`, vérifier Node.js 18+ |
-| API non accessible | Vérifier que Config Server et ms-dons sont en cours |
-
-## 🤝 Contribution
-
-1. Créer une branche feature: `git checkout -b feature/ma-feature`
-2. Committer: `git commit -m "feat: description"`
-3. Pousser: `git push origin feature/ma-feature`
-4. Créer une Pull Request
-
-## 📝 Commits
-
-Format standard:
-- `feat(ms-dons): nouvelle fonctionnalité`
-- `fix(frontend): correction du bug`
-- `docs(architecture): mise à jour documentation`
-- `refactor(service): restructuration du code`
-
-## 📄 Licence
-
-Ce projet est destiné à des fins éducatives (DASI12 - Esprit).
-
-## 👥 Équipe
-
-- **Frontend**: Développement Angular (dons)
-- **Backend ms-dons**: Microservice complet + 11 endpoints
-- **Infrastructure**: Config Server, Eureka, API Gateway
-- **Autres microservices**: Travail des autres membres
-
-## 📞 Support
-
-Pour plus d'informations, consulter:
-- `Documentation/README-LANCEMENT.md`
-- `Backend/ms-dons/README.md`
-- Code source avec comments détaillés
-
----
-
-**🎉 Prêt à utiliser! Lancez `npm start` dans le Frontend et profitez de la plateforme ZeroRebut!**
-
-## 🐳 Tout lancer avec Docker Compose
-
-Seul Docker Desktop est nécessaire. Le premier lancement est long (images et dépendances à télécharger).
+Prérequis : **Docker Desktop**, avec environ 6 Go de mémoire disponible.
 
 ```
+git clone https://github.com/imen-hafiane/ZeroRebut-DASI12-g3.git
+cd ZeroRebut-DASI12-g3
 docker compose up -d --build
 docker compose ps
 ```
 
-Quand tous les services sont `healthy` : gateway http://localhost:8090, Eureka http://localhost:8761, Keycloak http://localhost:8180, RabbitMQ http://localhost:15672, MySQL sur le port 3307.
+Le premier lancement est long (images et dépendances à télécharger). L'application est prête quand les services sont `healthy`.
 
-`docker compose down` arrête tout ; `docker compose down -v` efface aussi les données.
+| Adresse | Contenu | Connexion |
+|---|---|---|
+| http://localhost:8090/swagger-ui.html | API de tous les services | comptes de démonstration |
+| http://localhost:8761 | Eureka | |
+| http://localhost:8180 | Console Keycloak | `admin` / `admin` |
+| http://localhost:15672 | RabbitMQ | `guest` / `guest` |
+| `localhost:3307` | MySQL | `root` / `root` |
+| `mongodb://localhost:27017` | MongoDB | |
 
-## 📖 Documentation des API (Swagger centralisé)
+| Action | Commande |
+|---|---|
+| Voir les journaux d'un service | `docker compose logs -f ms-offres` |
+| Reconstruire après un changement de code | `docker compose up -d --build` |
+| Arrêter | `docker compose down` |
+| Arrêter et effacer les données | `docker compose down -v` |
 
-http://localhost:8090/swagger-ui.html regroupe les API de tous les services :
+## Comptes de démonstration
+
+| Utilisateur | Mot de passe | Rôle | Peut notamment |
+|---|---|---|---|
+| `commercant` | `commercant` | COMMERCANT | gérer son stock, ses offres et ses dons |
+| `consommateur` | `consommateur` | CONSOMMATEUR | réserver et commander des paniers |
+| `association` | `association` | ASSOCIATION | réserver des dons, planifier une collecte |
+| `admin` | `admin` | ADMIN | traiter les signalements, voir l'historique |
+
+Ces comptes et mots de passe servent uniquement au développement local.
+
+## Documentation des API
+
+La page http://localhost:8090/swagger-ui.html regroupe les API des 7 microservices.
 
 1. Choisir le service dans la liste en haut à droite.
-2. **Authorize** > `keycloak` > cocher `openid` > se connecter (ex. `commercant` / `commercant`).
-3. Ouvrir une API > **Try it out** > **Execute**. L'appel passe par la gateway, avec les droits du compte.
+2. **Authorize** > `keycloak` > cocher `openid` > se connecter.
+3. Ouvrir une API > **Try it out** > **Execute**.
 
-## 🧪 Tester le backend (Windows)
+L'appel passe par la gateway, avec les droits du compte connecté.
 
-Prérequis : Java 17, Node.js 20.19+, Docker Desktop, MySQL sur le port 3306.
+## Sécurité
+
+- **Keycloak** gère les comptes, les rôles et la page de connexion, avec un thème ZeroRebut (`infra/keycloak-themes`).
+- **La gateway** vérifie le jeton JWT et le rôle de chaque requête : `401` sans jeton, `403` si le rôle ne suffit pas.
+- **L'identité** est transmise aux services par les en-têtes `X-User-Id` et `X-User-Roles`. La gateway supprime ceux envoyés par le client.
+- **Chaque service** vérifie le propriétaire : un commerçant ne modifie que ses offres, un client ne voit que ses réservations.
+- **Avec Docker Compose**, les microservices ne sont pas accessibles directement, seulement par la gateway.
+
+## Communication entre les microservices
+
+### Synchrone : OpenFeign
+
+| De | Vers | Scénario |
+|---|---|---|
+| ms-offres | ms-stocks | Publier une offre réserve les articles ; la désactiver les libère |
+| ms-reservations | ms-offres | Réserver retire des paniers ; annuler ou expirer les rend |
+| ms-dons | ms-stocks | Créer un don retire les articles du stock ; l'annuler les rend |
+| ms-signalements | ms-offres | Suspendre une offre signalée |
+| ms-signalements | ms-stocks | Bloquer un lot signalé |
+
+### Asynchrone : RabbitMQ (échange `zerorebut.events`)
+
+| Émetteur | Événements | Consommateurs |
+|---|---|---|
+| ms-reservations | `ReservationConfirmee`, `ReservationAnnulee` | ms-collecte, ms-notifications |
+| ms-dons | `DonAttribue`, `AttributionDonAnnulee` | ms-collecte, ms-notifications |
+| ms-collecte | `CollectePlanifiee`, `RemiseConfirmee`, `CollecteNonRecuperee` | ms-notifications |
+| ms-offres | `offre.publiee`, `offre.suspendue`, `offre.epuisee`, `offre.desactivee` | ms-notifications |
+| ms-signalements | `SignalementSoumis`, `SignalementTraite`, `ActionCorrectiveDemandee` | ms-notifications |
+
+## Tests
+
+Sous Windows, depuis la racine du projet :
+
+| Commande | Vérifie | Prérequis |
+|---|---|---|
+| `powershell -ExecutionPolicy Bypass -File scripts\tests.ps1` | Tests de chaque service | Java 17, Node.js 20.19+ |
+| `powershell -ExecutionPolicy Bypass -File scripts\scenario.ps1` | Parcours complet par la gateway : connexion, rôles, Feign, RabbitMQ, Swagger | application démarrée |
+
+**GitHub Actions** lance les deux à chaque push (`.github/workflows/ci.yml`).
+
+## Développement sans Docker
+
+Pour lancer les services depuis le PC et garder l'infrastructure dans Docker. Prérequis : Java 17, Node.js 20.19+ et MySQL sur le port 3306.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\tests.ps1      # tests de chaque service
-docker compose -f docker-compose.dev.yml up -d                  # RabbitMQ, MongoDB et Keycloak
-powershell -ExecutionPolicy Bypass -File scripts\demarrer.ps1   # une fenêtre par service
-powershell -ExecutionPolicy Bypass -File scripts\scenario.ps1   # scénario complet via la gateway
+docker compose -f docker-compose.dev.yml up -d
+$env:MYSQL_PASSWORD = "mot_de_passe_root"   # inutile si root n'a pas de mot de passe
+powershell -ExecutionPolicy Bypass -File scripts\demarrer.ps1
 ```
+
+Une fenêtre s'ouvre par service. Pour un lancement manuel, l'ordre est : config-server, eureka-server, microservices, api-gateway.
+
+| Variable | Défaut | Rôle |
+|---|---|---|
+| `MYSQL_HOST`, `MYSQL_PORT` | `localhost`, `3306` | MySQL |
+| `MYSQL_USER`, `MYSQL_PASSWORD` | `root`, vide | Compte MySQL |
+| `RABBITMQ_HOST`, `MONGO_HOST` | `localhost` | RabbitMQ, MongoDB |
+| `CONFIG_HOST`, `EUREKA_HOST` | `localhost` | Config Server, Eureka |
+| `KEYCLOAK_ISSUER` | `http://localhost:8180/realms/foodsave` | Realm Keycloak |
+| `MS5_QR_SECRET` | valeur de développement | Signature des QR codes, 32 octets minimum |
+
+## Structure du dépôt
+
+```
+ZeroRebut-DASI12-g3/
+├── Backend/
+│   ├── config-server/        configuration de tous les services (resources/config)
+│   ├── eureka-server/
+│   ├── api-gateway/
+│   ├── ms-stocks/ ... ms-signalements/   microservices Spring Boot
+│   ├── ms-notifications/     microservice NestJS
+│   └── Dockerfile            image commune aux services Spring Boot
+├── Frontend/                 application Angular (à venir)
+├── infra/
+│   ├── keycloak/             realm importé au démarrage
+│   ├── keycloak-themes/      thème de connexion
+│   └── mysql/                script de migration
+├── scripts/                  tests, démarrage et scénario complet
+├── .github/workflows/        intégration continue
+├── docker-compose.yml        application complète
+└── docker-compose.dev.yml    infrastructure seule
+```
+
+Documentation par service : [ms-dons](Backend/ms-dons/README.md), [ms-signalements](Backend/ms-signalements/README.md), [ms-notifications](Backend/ms-notifications/README.md).
+
+## Problèmes fréquents
+
+| Problème | Solution |
+|---|---|
+| `port is already allocated` | Fermer les services lancés avec `demarrer.ps1`, ou `docker compose down` |
+| Un service n'est pas `healthy` | `docker compose logs --tail 40 nom-du-service` |
+| Keycloak ne répond pas | Attendre une minute après son démarrage |
+| Réponse `401` | Jeton absent ou expiré : se reconnecter |
+| Réponse `403` | Le rôle du compte ne permet pas cette action |
+| Un nouveau compte Keycloak reçoit `403` partout | Lui attribuer un rôle dans la console Keycloak |
+| Le realm modifié n'est pas pris en compte | `docker compose up -d --force-recreate keycloak` (efface les comptes ajoutés à la main) |
+
+## Contribuer
+
+1. Partir de `develop` à jour : `git checkout develop`, `git pull`, puis `git checkout -b feature/ma-fonctionnalite`.
+2. Lancer `scripts\tests.ps1` avant de pousser.
+3. Ouvrir une pull request vers `develop` et attendre que la CI soit verte.
+
+Messages de commit : `type(service): description`, par exemple `feat(ms-offres): filtre par catégorie`. Types utilisés : `feat`, `fix`, `docs`, `test`, `ci`.
+
+## Équipe
+
+| Membre | Partie principale |
+|---|---|
+| Nour (nom à compléter) | MS1 Stocks |
+| Imen Hafiane | MS2 Offres, intégration |
+| Hiba Boussi | MS3 Réservations |
+| Ghalia Ouanane | MS4 Dons |
+| Mohamed Ali Dahmani | MS5 Collecte |
+| À compléter (`pokemon2780`) | MS6 Signalements |
+| À compléter | MS7 Notifications |
+
+Projet réalisé à des fins pédagogiques à ESPRIT.
