@@ -1,6 +1,8 @@
+
 # Services d'infrastructure pour le développement local
 # Lancer : docker compose -f docker-compose.dev.yml up -d
 # Arrêter : docker compose -f docker-compose.dev.yml down
+
 services:
   rabbitmq:
     image: rabbitmq:3-management
@@ -18,7 +20,7 @@ services:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
     ports:
-      - "8180:8080"
+      - "9080:8080"
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import
     restart: unless-stopped
@@ -47,7 +49,7 @@ services:
       dockerfile: Dockerfile
     container_name: zerorebut-ms-signalements
     ports:
-      - "8086:8086"
+      - "9086:8086"
     environment:
       CONFIG_HOST: host.docker.internal
       EUREKA_HOST: host.docker.internal
@@ -63,7 +65,7 @@ services:
       RABBITMQ_PASSWORD: guest
       SIGNALEMENTS_RABBITMQ_ENABLED: "true"
 
-      KEYCLOAK_ISSUER: http://localhost:8180/realms/foodsave
+      KEYCLOAK_ISSUER: http://localhost:9080/realms/foodsave
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/foodsave/protocol/openid-connect/certs
 
     depends_on:
