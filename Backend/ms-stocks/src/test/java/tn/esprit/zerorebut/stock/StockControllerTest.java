@@ -79,7 +79,7 @@ class StockControllerTest {
                 .quantiteAlerte(2.0)
                 .prixOriginal(BigDecimal.valueOf(2.50))
                 .datePeremption(LocalDate.now().plusDays(3))
-                .idCommercant(101L)
+                .idCommercant("101")
                 .nomMagasin("Primeur Bio")
                 .build();
 

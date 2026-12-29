@@ -9,6 +9,6 @@ public class ConfirmationRemise {
     public Long id;
     @OneToOne(optional = false) public Collecte collecte;
     public Instant dateRemise;
-    public Long idAgent;
+    @Column(length = 64) public String idAgent;
     public String commentaire;
 }

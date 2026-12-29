@@ -29,8 +29,9 @@ public class DonDTO {
 
     private StatutDon statut = StatutDon.DISPONIBLE;
 
-    @NotNull(message = "L'ID du donateur est obligatoire")
-    private Long donateurId;
+    @NotBlank(message = "L'ID du donateur est obligatoire")
+    @Size(max = 64, message = "L'ID du donateur ne doit pas dépasser 64 caractères")
+    private String donateurId;
 
     @Size(max = 200, message = "Le nom du donateur ne doit pas dépasser 200 caractères")
     private String donateurNom;
@@ -44,7 +45,7 @@ public class DonDTO {
 
     private LocalDateTime dateReservation;
 
-    private Long reserveParId;
+    private String reserveParId;
 
     private String reserveParNom;
 
@@ -52,9 +53,9 @@ public class DonDTO {
     public DonDTO() {}
 
     public DonDTO(Long id, String titre, String description, Integer quantite, String unite,
-                  TypeDon typeDon, StatutDon statut, Long donateurId, String donateurNom,
+                  TypeDon typeDon, StatutDon statut, String donateurId, String donateurNom,
                   String adresseCollecte, LocalDateTime dateCreation, LocalDateTime dateExpiration,
-                  LocalDateTime dateReservation, Long reserveParId, String reserveParNom) {
+                  LocalDateTime dateReservation, String reserveParId, String reserveParNom) {
         this.id = id;
         this.titre = titre;
         this.description = description;
@@ -129,11 +130,11 @@ public class DonDTO {
         this.statut = statut;
     }
 
-    public Long getDonateurId() {
+    public String getDonateurId() {
         return donateurId;
     }
 
-    public void setDonateurId(Long donateurId) {
+    public void setDonateurId(String donateurId) {
         this.donateurId = donateurId;
     }
 
@@ -177,11 +178,11 @@ public class DonDTO {
         this.dateReservation = dateReservation;
     }
 
-    public Long getReserveParId() {
+    public String getReserveParId() {
         return reserveParId;
     }
 
-    public void setReserveParId(Long reserveParId) {
+    public void setReserveParId(String reserveParId) {
         this.reserveParId = reserveParId;
     }
 

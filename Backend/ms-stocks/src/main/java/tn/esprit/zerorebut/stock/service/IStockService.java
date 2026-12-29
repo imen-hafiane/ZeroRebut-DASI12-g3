@@ -12,7 +12,7 @@ public interface IStockService {
 
     ArticleStockResponseDTO findById(Long id);
 
-    List<ArticleStockResponseDTO> findByCommercant(Long idCommercant, StatutArticle statut, CategorieProduit categorie);
+    List<ArticleStockResponseDTO> findByCommercant(String idCommercant, StatutArticle statut, CategorieProduit categorie);
 
     ArticleStockResponseDTO create(ArticleStockRequestDTO requestDTO);
 
@@ -23,11 +23,11 @@ public interface IStockService {
     ArticleStockResponseDTO bloquerLot(Long idArticle);
 
     // Services Anti-Gaspillage & Alertes
-    List<ArticleStockResponseDTO> getArticlesProchesPeremption(Long idCommercant, int jours);
+    List<ArticleStockResponseDTO> getArticlesProchesPeremption(String idCommercant, int jours);
 
-    List<ArticleStockResponseDTO> getArticlesEnSeuilCritique(Long idCommercant);
+    List<ArticleStockResponseDTO> getArticlesEnSeuilCritique(String idCommercant);
 
-    StockAlerteDTO getSyntheseAlertesCommercant(Long idCommercant, int jours);
+    StockAlerteDTO getSyntheseAlertesCommercant(String idCommercant, int jours);
 
     // Opérations Inter-Microservices (pour MS2-Offres et MS4-Dons)
     ArticleStockResponseDTO reserverStockPourOffre(Long idArticle, ReservationStockRequestDTO reservationDTO);

@@ -30,7 +30,7 @@ public class ArticleStockResponseDTO {
     private LocalDate dateFabrication;
     private LocalDate datePeremption;
     private StatutArticle statut;
-    private Long idCommercant;
+    private String idCommercant;
     private String nomMagasin;
     private String rayonStockage;
     private Long joursRestantsAvantPeremption;

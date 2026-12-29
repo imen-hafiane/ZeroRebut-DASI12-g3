@@ -59,13 +59,13 @@ src/main/java/tn/esprit/zerorebut/msdons/
 | unite             | String        | Unité de mesure (kg, unités, etc.) |
 | typeDon           | TypeDon       | ALIMENTAIRE / NON_ALIMENTAIRE / MIXTE |
 | statut            | StatutDon     | DISPONIBLE / RESERVE / COLLECTE / DISTRIBUE / ANNULE |
-| donateurId        | Long          | ID du donateur                     |
+| donateurId        | String        | Identifiant Keycloak du donateur   |
 | donateurNom       | String        | Nom du donateur                    |
 | adresseCollecte   | String        | Adresse pour la collecte           |
 | dateCreation      | LocalDateTime | Date de création (auto)            |
 | dateExpiration    | LocalDateTime | Date d'expiration (optionnelle)    |
 | dateReservation   | LocalDateTime | Date de réservation                |
-| reserveParId      | Long          | ID du bénéficiaire                 |
+| reserveParId      | String        | Identifiant Keycloak du bénéficiaire |
 | reserveParNom     | String        | Nom du bénéficiaire                |
 
 ## 🌐 Endpoints API
@@ -101,7 +101,7 @@ Content-Type: application/json
   "quantite": 5,
   "unite": "unités",
   "typeDon": "ALIMENTAIRE",
-  "donateurId": 1,
+  "donateurId": "1",
   "donateurNom": "Boulangerie Martin",
   "adresseCollecte": "12 rue de Paris, 75001 Paris"
 }
@@ -113,7 +113,7 @@ PUT /api/dons/1/reserver
 Content-Type: application/json
 
 {
-  "beneficiaireId": 10,
+  "beneficiaireId": "10",
   "beneficiaireNom": "Association Les Restos"
 }
 ```

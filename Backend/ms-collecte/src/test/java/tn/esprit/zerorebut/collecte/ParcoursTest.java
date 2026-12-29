@@ -47,7 +47,7 @@ class ParcoursTest {
     }
     Map<String,Object> demande(long creneau, long reference, boolean don) {
         return Map.of("idCreneau", creneau, "type", don ? "DON" : "COMMANDE", don ? "idAttributionDon" : "idReservation",
-                reference, "idBeneficiaire", 5, "idCommercant", 6);
+                reference, "idBeneficiaire", "client-5", "idCommercant", "commercant-6");
     }
     @Test void qrLisibleRemiseUniqueEtCapacite() throws Exception {
         long creneau = plage();
@@ -58,8 +58,8 @@ class ParcoursTest {
                 .andReturn().getResponse().getContentAsByteArray();
         var source = new BufferedImageLuminanceSource(ImageIO.read(new ByteArrayInputStream(png)));
         String token = new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(source))).getText();
-        poster(base + "/confirmation", Map.of("token","incorrect","idAgent",7)).andExpect(status().isBadRequest());
-        var scan = Map.of("token", token, "idAgent", 7);
+        poster(base + "/confirmation", Map.of("token","incorrect","idAgent","agent-7")).andExpect(status().isBadRequest());
+        var scan = Map.of("token", token, "idAgent", "agent-7");
         poster(base + "/confirmation", scan).andExpect(status().isOk()).andExpect(jsonPath("$.statut").value("RECUPEREE"));
         poster(base + "/confirmation", scan).andExpect(status().isConflict());
         assertEquals(Set.of("CollectePlanifiee","RemiseConfirmee"), evenements.findAll().stream()
@@ -67,8 +67,8 @@ class ParcoursTest {
     }
     @Test void donPreparationRepeteeEtAnnulation() throws Exception {
         long creneau = plage();
-        long id = service.preparer(TypeCollecte.DON, 201L, 5L, 6L).id;
-        assertEquals(id, service.preparer(TypeCollecte.DON, 201L, 5L, 6L).id.longValue());
+        long id = service.preparer(TypeCollecte.DON, 201L, "client-5", "commercant-6").id;
+        assertEquals(id, service.preparer(TypeCollecte.DON, 201L, "client-5", "commercant-6").id.longValue());
         assertEquals(id, id(poster("/api/collectes", demande(creneau,201,true)), "idCollecte"));
         poster("/api/collectes/"+id+"/annulation", Map.of()).andExpect(jsonPath("$.statut").value("ANNULEE"));
         assertEquals(0, creneaux.findById(creneau).orElseThrow().placesReservees);

@@ -56,7 +56,7 @@ public class StockController {
     @Operation(summary = "Lister les articles d'un commerçant", description = "Permet de filtrer par statut et/ou catégorie")
     @ApiResponse(responseCode = "200", description = "Liste des articles du commerçant")
     public ResponseEntity<List<ArticleStockResponseDTO>> findByCommercant(
-            @PathVariable Long idCommercant,
+            @PathVariable String idCommercant,
             @RequestParam(required = false) StatutArticle statut,
             @RequestParam(required = false) CategorieProduit categorie) {
         return ResponseEntity.ok(stockService.findByCommercant(idCommercant, statut, categorie));
@@ -106,7 +106,7 @@ public class StockController {
             description = "Filtre les produits à consommer rapidement sous X jours (par défaut 3 jours) éligibles aux offres anti-gaspi ou dons")
     @ApiResponse(responseCode = "200", description = "Liste des articles critiques")
     public ResponseEntity<List<ArticleStockResponseDTO>> getArticlesProchesPeremption(
-            @PathVariable Long idCommercant,
+            @PathVariable String idCommercant,
             @RequestParam(defaultValue = "3") int jours) {
         return ResponseEntity.ok(stockService.getArticlesProchesPeremption(idCommercant, jours));
     }
@@ -114,7 +114,7 @@ public class StockController {
     @GetMapping("/commercant/{idCommercant}/seuil-critique")
     @Operation(summary = "Lister les articles en seuil critique de quantité",
             description = "Retourne les articles dont la quantité disponible est inférieure ou égale au seuil d'alerte")
-    public ResponseEntity<List<ArticleStockResponseDTO>> getArticlesEnSeuilCritique(@PathVariable Long idCommercant) {
+    public ResponseEntity<List<ArticleStockResponseDTO>> getArticlesEnSeuilCritique(@PathVariable String idCommercant) {
         return ResponseEntity.ok(stockService.getArticlesEnSeuilCritique(idCommercant));
     }
 
@@ -122,7 +122,7 @@ public class StockController {
     @Operation(summary = "Tableau de bord synthétique des alertes commerçant",
             description = "Agrège les métriques de stock, produits proches de la DLC et ruptures")
     public ResponseEntity<StockAlerteDTO> getSyntheseAlertesCommercant(
-            @PathVariable Long idCommercant,
+            @PathVariable String idCommercant,
             @RequestParam(defaultValue = "3") int jours) {
         return ResponseEntity.ok(stockService.getSyntheseAlertesCommercant(idCommercant, jours));
     }

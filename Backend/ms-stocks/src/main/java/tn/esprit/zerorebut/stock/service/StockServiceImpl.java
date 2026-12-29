@@ -49,7 +49,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ArticleStockResponseDTO> findByCommercant(Long idCommercant, StatutArticle statut, CategorieProduit categorie) {
+    public List<ArticleStockResponseDTO> findByCommercant(String idCommercant, StatutArticle statut, CategorieProduit categorie) {
         List<ArticleStock> articles;
         if (statut != null) {
             articles = articleRepository.findByIdCommercantAndStatut(idCommercant, statut);
@@ -144,7 +144,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ArticleStockResponseDTO> getArticlesProchesPeremption(Long idCommercant, int jours) {
+    public List<ArticleStockResponseDTO> getArticlesProchesPeremption(String idCommercant, int jours) {
         LocalDate debut = LocalDate.now();
         LocalDate fin = debut.plusDays(jours);
         return articleRepository.findArticlesProchesPeremption(idCommercant, debut, fin).stream()
@@ -154,7 +154,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ArticleStockResponseDTO> getArticlesEnSeuilCritique(Long idCommercant) {
+    public List<ArticleStockResponseDTO> getArticlesEnSeuilCritique(String idCommercant) {
         return articleRepository.findArticlesEnSeuilCritique(idCommercant).stream()
                 .map(stockMapper::toResponseDTO)
                 .toList();
@@ -162,7 +162,7 @@ public class StockServiceImpl implements IStockService {
 
     @Override
     @Transactional(readOnly = true)
-    public StockAlerteDTO getSyntheseAlertesCommercant(Long idCommercant, int jours) {
+    public StockAlerteDTO getSyntheseAlertesCommercant(String idCommercant, int jours) {
         List<ArticleStockResponseDTO> prochesPeremption = getArticlesProchesPeremption(idCommercant, jours);
         List<ArticleStockResponseDTO> seuilCritique = getArticlesEnSeuilCritique(idCommercant);
 

@@ -15,9 +15,9 @@ public interface DonRepository extends JpaRepository<Don, Long> {
     
     List<Don> findByTypeDon(TypeDon typeDon);
     
-    List<Don> findByDonateurId(Long donateurId);
+    List<Don> findByDonateurId(String donateurId);
     
-    List<Don> findByReserveParId(Long reserveParId);
+    List<Don> findByReserveParId(String reserveParId);
     
     List<Don> findByStatutAndTypeDon(StatutDon statut, TypeDon typeDon);
 }

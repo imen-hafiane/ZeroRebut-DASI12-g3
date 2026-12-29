@@ -13,7 +13,7 @@ import java.util.List;
 @Schema(description = "Synthèse des alertes de stock (DLC imminente, ruptures) pour un commerçant")
 public class StockAlerteDTO {
 
-    private Long idCommercant;
+    private String idCommercant;
     private long totalArticlesEnStock;
     private long nombreArticlesProchesPeremption;
     private long nombreArticlesEnRupture;

@@ -58,7 +58,7 @@ class Messagerie {
         };
         service.preparer(commande ? TypeCollecte.COMMANDE : TypeCollecte.DON,
                 identifiant(donnees, commande ? "idReservation" : "idAttributionDon"),
-                identifiant(donnees, "idBeneficiaire"), identifiant(donnees, "idCommercant"));
+                utilisateur(donnees, "idBeneficiaire"), utilisateur(donnees, "idCommercant"));
     }
 
     private long identifiant(JsonNode corps, String champ) {
@@ -66,6 +66,14 @@ class Messagerie {
         if (!n.isIntegralNumber() || !n.canConvertToLong() || n.longValue() <= 0)
             throw new IllegalArgumentException("Identifiant invalide : " + champ);
         return n.longValue();
+    }
+
+    /** Identifiant Keycloak (sub) : du texte, pas un nombre. */
+    private String utilisateur(JsonNode corps, String champ) {
+        JsonNode n = corps.path(champ);
+        if (!n.isTextual() || n.textValue().isBlank() || n.textValue().length() > 64)
+            throw new IllegalArgumentException("Identifiant invalide : " + champ);
+        return n.textValue();
     }
 
     // La transaction métier persiste l'événement. Un acquittement RabbitMQ autorise sa suppression.

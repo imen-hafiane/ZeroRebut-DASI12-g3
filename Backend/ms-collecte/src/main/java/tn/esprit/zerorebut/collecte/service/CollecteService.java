@@ -55,7 +55,7 @@ public class CollecteService {
         return creneaux.save(c);
     }
 
-    public Collecte preparer(TypeCollecte type, Long reference, Long beneficiaire, Long commercant) {
+    public Collecte preparer(TypeCollecte type, Long reference, String beneficiaire, String commercant) {
         Collecte c = collectes.findByTypeAndReferenceExterne(type, reference).orElseGet(() -> {
             Collecte nouvelle = new Collecte();
             nouvelle.type = type;

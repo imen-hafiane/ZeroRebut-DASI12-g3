@@ -61,8 +61,9 @@ public class ArticleStock {
     @Column(nullable = false, length = 30)
     private StatutArticle statut;
 
-    @Column(nullable = false)
-    private Long idCommercant;
+    /** Identifiant Keycloak (sub) du commerçant. */
+    @Column(nullable = false, length = 64)
+    private String idCommercant;
 
     @Column(length = 100)
     private String nomMagasin;

@@ -15,13 +15,13 @@ import java.util.Optional;
 @Repository
 public interface IArticleStockRepository extends JpaRepository<ArticleStock, Long> {
 
-    List<ArticleStock> findByIdCommercant(Long idCommercant);
+    List<ArticleStock> findByIdCommercant(String idCommercant);
 
-    List<ArticleStock> findByIdCommercantAndStatut(Long idCommercant, StatutArticle statut);
+    List<ArticleStock> findByIdCommercantAndStatut(String idCommercant, StatutArticle statut);
 
-    List<ArticleStock> findByIdCommercantAndCategorie(Long idCommercant, CategorieProduit categorie);
+    List<ArticleStock> findByIdCommercantAndCategorie(String idCommercant, CategorieProduit categorie);
 
-    Optional<ArticleStock> findByCodeBarreAndIdCommercant(String codeBarre, Long idCommercant);
+    Optional<ArticleStock> findByCodeBarreAndIdCommercant(String codeBarre, String idCommercant);
 
     /**
      * Recherche les articles d'un commerçant dont la DLC est comprise entre deux dates
@@ -33,7 +33,7 @@ public interface IArticleStockRepository extends JpaRepository<ArticleStock, Lon
            "AND a.statut IN ('DISPONIBLE', 'PROCHE_PEREMPTION') " +
            "ORDER BY a.datePeremption ASC")
     List<ArticleStock> findArticlesProchesPeremption(
-            @Param("idCommercant") Long idCommercant,
+            @Param("idCommercant") String idCommercant,
             @Param("debut") LocalDate debut,
             @Param("fin") LocalDate fin
     );
@@ -51,9 +51,9 @@ public interface IArticleStockRepository extends JpaRepository<ArticleStock, Lon
     @Query("SELECT a FROM ArticleStock a WHERE a.idCommercant = :idCommercant " +
            "AND a.quantiteDisponible <= a.quantiteAlerte " +
            "AND a.statut NOT IN ('PERIME', 'REBUTE')")
-    List<ArticleStock> findArticlesEnSeuilCritique(@Param("idCommercant") Long idCommercant);
+    List<ArticleStock> findArticlesEnSeuilCritique(@Param("idCommercant") String idCommercant);
 
-    long countByIdCommercant(Long idCommercant);
+    long countByIdCommercant(String idCommercant);
 
-    long countByIdCommercantAndStatut(Long idCommercant, StatutArticle statut);
+    long countByIdCommercantAndStatut(String idCommercant, StatutArticle statut);
 }

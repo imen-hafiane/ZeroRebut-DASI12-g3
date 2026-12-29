@@ -49,13 +49,13 @@ public class DonService {
                 .collect(Collectors.toList());
     }
 
-    public List<DonDTO> getDonsByDonateur(Long donateurId) {
+    public List<DonDTO> getDonsByDonateur(String donateurId) {
         return donRepository.findByDonateurId(donateurId).stream()
                 .map(donMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
-    public List<DonDTO> getDonsByReservePar(Long reserveParId) {
+    public List<DonDTO> getDonsByReservePar(String reserveParId) {
         return donRepository.findByReserveParId(reserveParId).stream()
                 .map(donMapper::toDTO)
                 .collect(Collectors.toList());
@@ -77,7 +77,7 @@ public class DonService {
         return donMapper.toDTO(updatedDon);
     }
 
-    public DonDTO reserverDon(Long id, Long beneficiaireId, String beneficiaireNom) {
+    public DonDTO reserverDon(Long id, String beneficiaireId, String beneficiaireNom) {
         Don don = donRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Don non trouvé avec l'ID: " + id));
         

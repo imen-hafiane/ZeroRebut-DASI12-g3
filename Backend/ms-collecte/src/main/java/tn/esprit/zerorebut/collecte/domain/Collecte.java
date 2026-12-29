@@ -10,8 +10,8 @@ public class Collecte {
     public Long id;
     @Enumerated(EnumType.STRING) public TypeCollecte type;
     @Column(name = "reference_externe", nullable = false) public Long referenceExterne;
-    public Long idBeneficiaire;
-    public Long idCommercant;
+    @Column(length = 64) public String idBeneficiaire;
+    @Column(length = 64) public String idCommercant;
     public Instant dateCreation;
     @Enumerated(EnumType.STRING) public StatutCollecte statut;
     @ManyToOne public CreneauCollecte creneau;

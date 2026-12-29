@@ -45,13 +45,13 @@ public class DonController {
     }
 
     @GetMapping("/donateur/{donateurId}")
-    public ResponseEntity<List<DonDTO>> getDonsByDonateur(@PathVariable Long donateurId) {
+    public ResponseEntity<List<DonDTO>> getDonsByDonateur(@PathVariable String donateurId) {
         List<DonDTO> dons = donService.getDonsByDonateur(donateurId);
         return ResponseEntity.ok(dons);
     }
 
     @GetMapping("/beneficiaire/{beneficiaireId}")
-    public ResponseEntity<List<DonDTO>> getDonsByBeneficiaire(@PathVariable Long beneficiaireId) {
+    public ResponseEntity<List<DonDTO>> getDonsByBeneficiaire(@PathVariable String beneficiaireId) {
         List<DonDTO> dons = donService.getDonsByReservePar(beneficiaireId);
         return ResponseEntity.ok(dons);
     }
@@ -72,7 +72,7 @@ public class DonController {
     public ResponseEntity<DonDTO> reserverDon(
             @PathVariable Long id,
             @RequestBody Map<String, Object> reservationData) {
-        Long beneficiaireId = Long.valueOf(reservationData.get("beneficiaireId").toString());
+        String beneficiaireId = reservationData.get("beneficiaireId").toString();
         String beneficiaireNom = reservationData.get("beneficiaireNom").toString();
         DonDTO reservedDon = donService.reserverDon(id, beneficiaireId, beneficiaireNom);
         return ResponseEntity.ok(reservedDon);

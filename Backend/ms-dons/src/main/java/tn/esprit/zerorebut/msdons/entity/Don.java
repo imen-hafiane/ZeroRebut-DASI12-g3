@@ -39,9 +39,10 @@ public class Don {
     @Column(nullable = false, length = 50)
     private StatutDon statut = StatutDon.DISPONIBLE;
 
-    @NotNull(message = "L'ID du donateur est obligatoire")
-    @Column(nullable = false)
-    private Long donateurId;
+    /** Identifiant Keycloak (sub) du donateur. */
+    @NotBlank(message = "L'ID du donateur est obligatoire")
+    @Column(nullable = false, length = 64)
+    private String donateurId;
 
     @Size(max = 200, message = "Le nom du donateur ne doit pas dépasser 200 caractères")
     @Column(length = 200)
@@ -60,8 +61,9 @@ public class Don {
     @Column
     private LocalDateTime dateReservation;
 
-    @Column
-    private Long reserveParId;
+    /** Identifiant Keycloak (sub) du bénéficiaire. */
+    @Column(length = 64)
+    private String reserveParId;
 
     @Size(max = 200, message = "Le nom du bénéficiaire ne doit pas dépasser 200 caractères")
     @Column(length = 200)
@@ -76,7 +78,7 @@ public class Don {
     public Don() {}
 
     public Don(String titre, String description, Integer quantite, String unite, TypeDon typeDon,
-               Long donateurId, String donateurNom, String adresseCollecte) {
+               String donateurId, String donateurNom, String adresseCollecte) {
         this.titre = titre;
         this.description = description;
         this.quantite = quantite;
@@ -144,11 +146,11 @@ public class Don {
         this.statut = statut;
     }
 
-    public Long getDonateurId() {
+    public String getDonateurId() {
         return donateurId;
     }
 
-    public void setDonateurId(Long donateurId) {
+    public void setDonateurId(String donateurId) {
         this.donateurId = donateurId;
     }
 
@@ -192,11 +194,11 @@ public class Don {
         this.dateReservation = dateReservation;
     }
 
-    public Long getReserveParId() {
+    public String getReserveParId() {
         return reserveParId;
     }
 
-    public void setReserveParId(Long reserveParId) {
+    public void setReserveParId(String reserveParId) {
         this.reserveParId = reserveParId;
     }
 
