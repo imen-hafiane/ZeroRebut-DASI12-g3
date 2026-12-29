@@ -21,4 +21,5 @@ services:
       - "8180:8080"     # Console & API : http://localhost:8180 (admin / admin, realm: foodsave)
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import
+      - ./infra/keycloak-themes/zerorebut:/opt/keycloak/themes/zerorebut
     restart: unless-stopped
