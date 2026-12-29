@@ -42,6 +42,8 @@ public class SecurityConfig {
                                 "/actuator/info",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
+                                "/webjars/**",
+                                "/api-docs/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
 

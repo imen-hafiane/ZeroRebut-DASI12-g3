@@ -254,6 +254,14 @@ Quand tous les services sont `healthy` : gateway http://localhost:8090, Eureka h
 
 `docker compose down` arrête tout ; `docker compose down -v` efface aussi les données.
 
+## 📖 Documentation des API (Swagger centralisé)
+
+http://localhost:8090/swagger-ui.html regroupe les API de tous les services :
+
+1. Choisir le service dans la liste en haut à droite.
+2. **Authorize** > `keycloak` > cocher `openid` > se connecter (ex. `commercant` / `commercant`).
+3. Ouvrir une API > **Try it out** > **Execute**. L'appel passe par la gateway, avec les droits du compte.
+
 ## 🧪 Tester le backend (Windows)
 
 Prérequis : Java 17, Node.js 20.19+, Docker Desktop, MySQL sur le port 3306.

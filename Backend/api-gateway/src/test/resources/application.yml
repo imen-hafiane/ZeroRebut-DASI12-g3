@@ -14,3 +14,6 @@ eureka:
     enabled: false
     register-with-eureka: false
     fetch-registry: false
+
+documentation:
+  services: ms-stocks,ms-absent

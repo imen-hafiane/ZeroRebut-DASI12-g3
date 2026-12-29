@@ -181,5 +181,13 @@ Verifier "l'historique est refuse a un client : 403" ($r.Statut -eq 403) $r.Text
 $r = Appeler GET '/api/historique' $admin.Jeton
 Verifier "l'historique est visible par l'admin" ($r.Corps.total -gt 0) $r.Texte
 
+Write-Host '10. Swagger centralise sur la gateway'
+foreach ($s in 'ms-stocks','ms-offres','ms-reservations','ms-dons','ms-collecte','ms-signalements','ms-notifications') {
+    $r = Appeler GET "/api-docs/$s"
+    $n = 0
+    if ($r.Corps.paths) { $n = @($r.Corps.paths.PSObject.Properties).Count }
+    Verifier "$s : $n chemins documentes" ($r.Statut -eq 200 -and $n -gt 0) $r.Texte
+}
+
 if ($script:echecs) { Write-Host "`n$($script:echecs) verification(s) en echec" -ForegroundColor Red } else { Write-Host "`nTout fonctionne." -ForegroundColor Green }
 exit $script:echecs

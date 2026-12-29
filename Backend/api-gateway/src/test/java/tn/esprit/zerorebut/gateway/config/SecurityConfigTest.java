@@ -79,6 +79,8 @@ class SecurityConfigTest {
     @DynamicPropertySource
     static void configureGatewayRoutes(DynamicPropertyRegistry registry) {
         String uri = "http://localhost:" + backendPort;
+        registry.add("spring.cloud.discovery.client.simple.instances.ms-stocks[0].uri", () -> uri);
+        registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> "http://localhost:8180/realms/foodsave");
         registry.add("spring.cloud.gateway.routes[0].id", () -> "ms-stocks");
         registry.add("spring.cloud.gateway.routes[0].uri", () -> uri);
         registry.add("spring.cloud.gateway.routes[0].predicates[0]", () -> "Path=/api/v1/stocks/**,/api/stocks/**,/api/produits/**,/api/lots/**");
@@ -250,5 +252,27 @@ class SecurityConfigTest {
                 .headers(headers -> headers.setBearerAuth("asso-token"))
                 .exchange()
                 .expectStatus().isForbidden();
+    }
+
+    @Test
+    @DisplayName("Swagger centralisé : page et documentation accessibles sans jeton")
+    void shouldServeCentralizedDocumentation() {
+        webTestClient.get().uri("/swagger-ui.html")
+                .exchange()
+                .expectStatus().is3xxRedirection();
+
+        webTestClient.get().uri("/api-docs/ms-stocks")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.servers[0].url").isEqualTo("/")
+                .jsonPath("$.components.securitySchemes.keycloak.type").isEqualTo("oauth2");
+    }
+
+    @Test
+    @DisplayName("Documentation : 404 pour un service inconnu, 503 pour un service arrêté")
+    void shouldReportMissingDocumentation() {
+        webTestClient.get().uri("/api-docs/inconnu").exchange().expectStatus().isNotFound();
+        webTestClient.get().uri("/api-docs/ms-absent").exchange().expectStatus().isEqualTo(503);
     }
 }

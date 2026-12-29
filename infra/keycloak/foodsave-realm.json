@@ -56,6 +56,25 @@
       }
     },
     {
+      "clientId": "zerorebut-swagger",
+      "name": "ZeroRebut Swagger",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": true,
+      "redirectUris": [
+        "http://localhost:8090/webjars/swagger-ui/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8090"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
       "clientId": "zerorebut-gateway",
       "name": "ZeroRebut API Gateway & Tests",
       "enabled": true,

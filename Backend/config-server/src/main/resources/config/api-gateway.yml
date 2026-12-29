@@ -49,3 +49,31 @@ spring:
             allowed-headers: "*"
             allow-credentials: false
             max-age: 3600
+
+# Swagger centralisé : http://localhost:8090/swagger-ui.html
+documentation:
+  services: ms-stocks,ms-offres,ms-reservations,ms-dons,ms-collecte,ms-signalements,ms-notifications
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: MS1 · Stocks
+        url: /api-docs/ms-stocks
+      - name: MS2 · Offres
+        url: /api-docs/ms-offres
+      - name: MS3 · Réservations
+        url: /api-docs/ms-reservations
+      - name: MS4 · Dons
+        url: /api-docs/ms-dons
+      - name: MS5 · Collecte
+        url: /api-docs/ms-collecte
+      - name: MS6 · Signalements
+        url: /api-docs/ms-signalements
+      - name: MS7 · Notifications
+        url: /api-docs/ms-notifications
+    # Bouton « Authorize » : connexion Keycloak
+    persist-authorization: true
+    oauth:
+      client-id: zerorebut-swagger
+      use-pkce-with-authorization-code-grant: true
+      scopes: openid
