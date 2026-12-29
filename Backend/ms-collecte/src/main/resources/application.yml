@@ -16,5 +16,7 @@ spring:
           enabled: true
           max-attempts: 3
 ms5:
-  qr-secret: ${MS5_QR_SECRET}
+  # Valeur par défaut pour le développement local uniquement (32 octets minimum).
+  # Ailleurs, définir la variable d'environnement MS5_QR_SECRET.
+  qr-secret: ${MS5_QR_SECRET:dev-only-qr-secret-a-remplacer-en-production}
   messaging: ${MS5_MESSAGING:true}
