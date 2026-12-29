@@ -8,7 +8,7 @@ Une application web complète pour la gestion et le partage des dons alimentaire
 - **Config Server** (port 8888) - Configuration centralisée
 - **Eureka Server** (port 8761) - Service discovery
 - **API Gateway** (port 8080) - Routage des requêtes
-- **ms-dons** (port 8081) - Microservice de gestion des dons
+- **ms-dons** (port 8084) - Microservice de gestion des dons
 
 ### Frontend (Angular 18)
 - **Port 4200** - Application web responsive
@@ -69,7 +69,7 @@ mvn spring-boot:run
 - Config Server: http://localhost:8888
 - Eureka: http://localhost:8761
 - API Gateway: http://localhost:8080
-- ms-dons: http://localhost:8081/api/dons
+- ms-dons: http://localhost:8084/api/dons
 
 ### 2. Frontend - Démarrer l'application Angular
 
@@ -166,7 +166,7 @@ spring:
 ### H2 (Développement - Prêt à l'emploi)
 - Base de données en mémoire
 - Pré-chargée avec 5 dons de test
-- Console: http://localhost:8081/h2-console (après démarrage de ms-dons)
+- Console: http://localhost:8084/h2-console (après démarrage de ms-dons)
 
 ### MySQL (Production - Optionnel)
 1. Créer la base: `CREATE DATABASE zerorebut_dons;`

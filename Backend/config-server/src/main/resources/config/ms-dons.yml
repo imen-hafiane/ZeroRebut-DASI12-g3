@@ -1,6 +1,6 @@
 # MS4 · Dons alimentaires
 server:
-  port: 8081
+  port: 8084
   servlet:
     encoding:
       charset: UTF-8

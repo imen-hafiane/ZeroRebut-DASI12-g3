@@ -14,10 +14,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons",
+              "raw": "http://localhost:8084/api/dons",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons"]
             }
           }
@@ -28,10 +28,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/1",
+              "raw": "http://localhost:8084/api/dons/1",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "1"]
             }
           }
@@ -51,10 +51,10 @@
               "raw": "{\n  \"titre\": \"Pâtes et riz\",\n  \"description\": \"Surplus de pâtes et riz bio\",\n  \"quantite\": 20,\n  \"unite\": \"kg\",\n  \"typeDon\": \"ALIMENTAIRE\",\n  \"donateurId\": 6,\n  \"donateurNom\": \"Épicerie Bio\",\n  \"adresseCollecte\": \"10 rue Verte, 69001 Lyon\"\n}"
             },
             "url": {
-              "raw": "http://localhost:8081/api/dons",
+              "raw": "http://localhost:8084/api/dons",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons"]
             }
           }
@@ -74,10 +74,10 @@
               "raw": "{\n  \"titre\": \"Pain et viennoiseries\",\n  \"description\": \"10 baguettes et 5 croissants\",\n  \"quantite\": 15,\n  \"unite\": \"unités\"\n}"
             },
             "url": {
-              "raw": "http://localhost:8081/api/dons/1",
+              "raw": "http://localhost:8084/api/dons/1",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "1"]
             }
           }
@@ -88,10 +88,10 @@
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/1",
+              "raw": "http://localhost:8084/api/dons/1",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "1"]
             }
           }
@@ -107,10 +107,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/statut/DISPONIBLE",
+              "raw": "http://localhost:8084/api/dons/statut/DISPONIBLE",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "statut", "DISPONIBLE"]
             }
           }
@@ -121,10 +121,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/statut/RESERVE",
+              "raw": "http://localhost:8084/api/dons/statut/RESERVE",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "statut", "RESERVE"]
             }
           }
@@ -135,10 +135,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/type/ALIMENTAIRE",
+              "raw": "http://localhost:8084/api/dons/type/ALIMENTAIRE",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "type", "ALIMENTAIRE"]
             }
           }
@@ -149,10 +149,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/type/NON_ALIMENTAIRE",
+              "raw": "http://localhost:8084/api/dons/type/NON_ALIMENTAIRE",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "type", "NON_ALIMENTAIRE"]
             }
           }
@@ -163,10 +163,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/donateur/1",
+              "raw": "http://localhost:8084/api/dons/donateur/1",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "donateur", "1"]
             }
           }
@@ -177,10 +177,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/beneficiaire/10",
+              "raw": "http://localhost:8084/api/dons/beneficiaire/10",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "beneficiaire", "10"]
             }
           }
@@ -205,10 +205,10 @@
               "raw": "{\n  \"beneficiaireId\": 20,\n  \"beneficiaireNom\": \"Secours Populaire\"\n}"
             },
             "url": {
-              "raw": "http://localhost:8081/api/dons/2/reserver",
+              "raw": "http://localhost:8084/api/dons/2/reserver",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "2", "reserver"]
             }
           }
@@ -219,10 +219,10 @@
             "method": "PUT",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/api/dons/2/annuler-reservation",
+              "raw": "http://localhost:8084/api/dons/2/annuler-reservation",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["api", "dons", "2", "annuler-reservation"]
             }
           }
@@ -280,10 +280,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8081/actuator/health",
+              "raw": "http://localhost:8084/actuator/health",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "8081",
+              "port": "8084",
               "path": ["actuator", "health"]
             }
           }

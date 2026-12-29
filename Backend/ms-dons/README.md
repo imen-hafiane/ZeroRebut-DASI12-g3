@@ -10,7 +10,7 @@ Microservice de gestion des dons alimentaires et non-alimentaires pour la platef
 - **Java** : 17
 - **Base de données** : MySQL 8.0
 - **Spring Cloud** : 2023.0.3
-- **Port** : 8081
+- **Port** : 8084
 
 ## 🔧 Dépendances
 
@@ -70,7 +70,7 @@ src/main/java/tn/esprit/zerorebut/msdons/
 
 ## 🌐 Endpoints API
 
-Base URL : `http://localhost:8081/api/dons` (ou via Gateway : `http://localhost:8080/api/dons`)
+Base URL : `http://localhost:8084/api/dons` (ou via Gateway : `http://localhost:8090/api/dons`)
 
 ### Liste des endpoints
 
@@ -157,8 +157,8 @@ $env:DB_PASSWORD="votre_password"
 
 ### Vérification
 
-- Health check : http://localhost:8081/actuator/health
-- Liste des dons : http://localhost:8081/api/dons
+- Health check : http://localhost:8084/actuator/health
+- Liste des dons : http://localhost:8084/api/dons
 - Eureka : Vérifier l'enregistrement sur http://localhost:8761
 
 ## 🧪 Tests
