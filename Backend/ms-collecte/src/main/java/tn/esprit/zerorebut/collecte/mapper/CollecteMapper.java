@@ -10,6 +10,7 @@ public final class CollecteMapper {
     public static Contrats.Vue versVue(Collecte c) {
         return new Contrats.Vue(c.id, c.type, c.type == TypeCollecte.COMMANDE ? c.referenceExterne : null,
                 c.type == TypeCollecte.DON ? c.referenceExterne : null, c.creneau == null ? null : c.creneau.id,
-                c.idBeneficiaire, c.idCommercant, c.statut);
+                c.idBeneficiaire, c.idCommercant, c.statut,
+                c.creneau == null ? null : c.creneau.dateDebut, c.creneau == null ? null : c.creneau.dateFin);
     }
 }

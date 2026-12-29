@@ -5,12 +5,13 @@
   "internationalizationEnabled": true,
   "supportedLocales": ["fr", "en"],
   "defaultLocale": "fr",
-  "displayName": "ZeroRebut - FoodSave",
+  "displayName": "ZeroRebut",
   "registrationAllowed": true,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
   "resetPasswordAllowed": true,
   "accessTokenLifespan": 3600,
+  "defaultRoles": ["CONSOMMATEUR"],
   "roles": {
     "realm": [
       {
@@ -110,6 +111,9 @@
           "temporary": false
         }
       ],
+      "clientRoles": {
+        "realm-management": ["view-users", "query-users", "manage-users", "view-realm"]
+      },
       "realmRoles": [
         "ADMIN"
       ]
@@ -118,8 +122,8 @@
       "id": "00000000-0000-4000-8000-000000000002",
       "username": "commercant",
       "email": "commercant@zerorebut.tn",
-      "firstName": "Commercant",
-      "lastName": "Demo",
+      "firstName": "Karim",
+      "lastName": "Trabelsi",
       "enabled": true,
       "emailVerified": true,
       "credentials": [
@@ -137,8 +141,8 @@
       "id": "00000000-0000-4000-8000-000000000003",
       "username": "consommateur",
       "email": "consommateur@zerorebut.tn",
-      "firstName": "Consommateur",
-      "lastName": "Demo",
+      "firstName": "Lina",
+      "lastName": "Mansour",
       "enabled": true,
       "emailVerified": true,
       "credentials": [
@@ -156,8 +160,8 @@
       "id": "00000000-0000-4000-8000-000000000004",
       "username": "association",
       "email": "association@zerorebut.tn",
-      "firstName": "Association",
-      "lastName": "Demo",
+      "firstName": "Table",
+      "lastName": "Ouverte",
       "enabled": true,
       "emailVerified": true,
       "credentials": [

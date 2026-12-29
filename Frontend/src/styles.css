@@ -1,0 +1,124 @@
+/* Couleurs ZeroRebut. Le thème de connexion Keycloak (infra/keycloak-themes) reprend les mêmes valeurs. */
+:root {
+  --basilic: #0f5b3e;      /* menu, boutons, titres forts */
+  --basilic-fonce: #0a432e;
+  --feuille: #2e9e62;      /* états positifs */
+  --menthe: #e6f5ea;       /* fonds teintés */
+  --zeste: #ffc83d;        /* étiquette de prix réduit */
+  --tomate: #b93a2b;       /* danger */
+  --encre: #17302a;
+  --gris: #586b64;
+  --trait: #d5e2da;
+  --blanc: #fff;
+  --titre: 'Bricolage Grotesque Variable', sans-serif;
+  --texte: 'Figtree Variable', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 5rem; }
+body { margin: 0; font: 400 1rem/1.55 var(--texte); color: var(--encre); background: var(--blanc); }
+h1, h2, h3 { font-family: var(--titre); line-height: 1.12; margin: 0; letter-spacing: -0.015em; text-wrap: balance; }
+h1 { font-size: clamp(1.9rem, 1.4rem + 2vw, 2.7rem); font-weight: 700; }
+h2 { font-size: 1.4rem; font-weight: 650; }
+h3 { font-size: 1.12rem; font-weight: 650; }
+p { margin: 0; max-width: 68ch; }
+a { color: var(--basilic); text-underline-offset: 0.2em; }
+ul { margin: 0; padding: 0; list-style: none; }
+:focus-visible { outline: 3px solid var(--feuille); outline-offset: 2px; border-radius: 4px; }
+
+.cadre { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+.page { padding-block: 2.5rem 5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.cache { position: absolute; clip-path: inset(50%); }
+.page.etroite { max-width: 720px; }
+.entete { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: space-between; align-items: end; }
+.entete p { color: var(--gris); margin-top: 0.5rem; }
+.discret { color: var(--gris); }
+.petit { font-size: 0.9rem; }
+.rangee { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.pile { display: grid; gap: 0.35rem; }
+.section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+
+/* Boutons */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.55rem 1.15rem;
+  border: 1.5px solid var(--basilic); border-radius: 0.6rem; background: var(--basilic); color: var(--blanc);
+  font: 600 1rem/1.2 var(--texte); text-decoration: none; cursor: pointer;
+}
+.bouton:hover { background: var(--basilic-fonce); border-color: var(--basilic-fonce); }
+.bouton.second { background: transparent; color: var(--basilic); }
+.bouton.second:hover { background: var(--menthe); }
+.bouton.danger { background: transparent; color: var(--tomate); border-color: currentColor; }
+.bouton.danger:hover { background: #fbecea; }
+.bouton.zeste { background: var(--zeste); border-color: var(--zeste); color: var(--encre); }
+.bouton.zeste:hover { background: #ffd566; border-color: #ffd566; }
+.bouton.court { min-height: 2.25rem; padding: 0.35rem 0.8rem; font-size: 0.93rem; }
+.bouton:disabled { opacity: 0.5; cursor: not-allowed; }
+.lien { border: 0; background: none; padding: 0; font: inherit; color: var(--basilic); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+
+/* Formulaires */
+.formulaire { display: grid; gap: 1.1rem; }
+.colonnes { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.champ { display: grid; gap: 0.35rem; align-content: start; }
+.champ > span { font-weight: 600; font-size: 0.95rem; }
+.champ small { color: var(--gris); }
+input, select, textarea {
+  width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; border: 1.5px solid #a9bdb3; border-radius: 0.5rem;
+  background: var(--blanc); font: inherit; color: inherit;
+}
+textarea { min-height: 6rem; resize: vertical; }
+input[type='checkbox'] { width: 1.25rem; min-height: 1.25rem; accent-color: var(--basilic); }
+input:focus, select:focus, textarea:focus { outline: 3px solid #bfe5cd; border-color: var(--basilic); }
+input.ng-invalid.ng-touched, select.ng-invalid.ng-touched, textarea.ng-invalid.ng-touched { border-color: var(--tomate); }
+.case { display: flex; gap: 0.6rem; align-items: center; }
+
+/* Listes : des lignes séparées par un trait, pas des cartes */
+.lignes > li { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem 1.5rem; align-items: center; padding: 1.1rem 0; border-top: 1px solid var(--trait); }
+.lignes > li:last-child { border-bottom: 1px solid var(--trait); }
+.lignes h3 { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.lignes .rangee { justify-content: flex-end; }
+
+.defile { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 600; color: var(--gris); font-size: 0.93rem; padding: 0.6rem 0.9rem 0.6rem 0; white-space: nowrap; }
+td { padding: 0.85rem 0.9rem 0.85rem 0; border-top: 1px solid var(--trait); vertical-align: middle; }
+td.nombre, th.nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td .rangee { justify-content: flex-end; flex-wrap: nowrap; }
+
+.encart { background: var(--menthe); border-radius: 0.9rem; padding: 1.25rem 1.5rem; display: grid; gap: 0.75rem; }
+
+.badge { display: inline-block; padding: 0.12rem 0.6rem; border-radius: 99px; font: 600 0.84rem/1.5 var(--texte); background: #e9eeeb; color: #43564f; white-space: nowrap; }
+.badge.bon { background: #d3f0dd; color: #0d5232; }
+.badge.alerte { background: #fff0c4; color: #694700; }
+.badge.mauvais { background: #fbdfdb; color: #8d2417; }
+
+/* L'étiquette jaune des rayons « à consommer vite » : signature de ZeroRebut */
+.etiquette {
+  display: inline-grid; grid-template-columns: auto auto; column-gap: 0.7rem; align-items: center; width: max-content;
+  padding: 0.5rem 1rem 0.5rem 1.7rem; background: var(--zeste); color: var(--encre); font-family: var(--titre);
+  clip-path: polygon(0.95rem 0, 100% 0, 100% 100%, 0.95rem 100%, 0 50%); position: relative;
+}
+.etiquette::before { content: ''; position: absolute; left: 0.85rem; top: calc(50% - 0.2rem); width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--trou, var(--blanc)); }
+.etiquette strong { font-size: 1.65rem; line-height: 1; font-weight: 750; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.etiquette span { display: grid; font-size: 0.85rem; line-height: 1.15; font-weight: 600; }
+.etiquette.grande { padding: 0.9rem 1.6rem 0.9rem 2.6rem; clip-path: polygon(1.5rem 0, 100% 0, 100% 100%, 1.5rem 100%, 0 50%); }
+.etiquette.grande::before { left: 1.35rem; top: calc(50% - 0.32rem); width: 0.64rem; height: 0.64rem; }
+.etiquette.grande strong { font-size: 2.9rem; }
+.etiquette.grande span { font-size: 1.05rem; }
+
+.paniers { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+
+/* Fenêtres */
+dialog { border: 0; border-radius: 1rem; padding: 0; width: min(640px, 100% - 2rem); max-height: calc(100dvh - 2rem); color: inherit; box-shadow: 0 24px 60px rgb(10 50 35 / 0.3); }
+dialog::backdrop { background: rgb(10 45 32 / 0.55); }
+.fenetre { padding: 1.6rem; display: grid; gap: 1.3rem; }
+.fenetre > header { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+.fenetre footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.6rem; }
+
+@media (max-width: 640px) {
+  .lignes > li { grid-template-columns: 1fr; }
+  .lignes .rangee { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: ouvrir 0.16s ease-out; }
+  @keyframes ouvrir { from { opacity: 0; transform: scale(0.98); } }
+}

@@ -149,7 +149,7 @@ $r = Appeler PUT "/api/dons/$($don.Corps.id)/reserver" $association.Jeton @{ ben
 Verifier "l'association reserve le don" ($r.Statut -eq 200 -and $r.Corps.reserveParId -eq $association.Id) $r.Texte
 $collecte = @{ type = 'DON'; idAttributionDon = $r.Corps.idAttributionDon; idBeneficiaire = 'quelqu-un-d-autre'; idCommercant = $commercant.Id; idCreneau = $idCreneau }
 Start-Sleep -Seconds 3
-$r = Appeler POST '/api/collectes' $association.Jeton $collecte
+$r = Appeler POST '/api/collectes' $commercant.Jeton $collecte
 Verifier 'ms-collecte connait deja le beneficiaire du don (409 pour un autre)' ($r.Statut -eq 409) "HTTP $($r.Statut) : le message RabbitMQ n'est pas arrive"
 $collecte.idBeneficiaire = $association.Id
 $r = Appeler POST '/api/collectes' $association.Jeton $collecte

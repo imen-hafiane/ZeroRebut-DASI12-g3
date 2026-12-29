@@ -1,6 +1,8 @@
 # MS5 · Collecte et récupération
 server:
   port: 8085
+  error:
+    include-message: always   # motif du refus affiché par le front
 
 spring:
   datasource:
