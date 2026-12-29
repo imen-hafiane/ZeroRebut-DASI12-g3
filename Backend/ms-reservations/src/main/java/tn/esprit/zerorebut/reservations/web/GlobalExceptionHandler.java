@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tn.esprit.zerorebut.reservations.exception.AccesException;
 import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
 import tn.esprit.zerorebut.reservations.exception.ServiceIndisponibleException;
 
@@ -26,6 +27,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ServiceIndisponibleException.class)
     public ResponseEntity<Map<String, String>> indisponible(ServiceIndisponibleException e) {
         return reponse(HttpStatus.SERVICE_UNAVAILABLE, e);
+    }
+
+    @ExceptionHandler(AccesException.class)
+    public ResponseEntity<Map<String, String>> accesRefuse(AccesException e) {
+        return reponse(e.getStatut(), e);
     }
 
     private ResponseEntity<Map<String, String>> reponse(HttpStatus statut, RuntimeException e) {

@@ -35,6 +35,11 @@ public class PaiementService {
         return paiementRepository.findAll();
     }
 
+    // Afficher les paiements où l'utilisateur est client ou commerçant
+    public List<Paiement> afficherPaiementsDe(String utilisateur) {
+        return paiementRepository.findByUtilisateur(utilisateur);
+    }
+
     // Rechercher un paiement par son ID
     public Paiement rechercherPaiement(Long id) {
         return paiementRepository.findById(id)

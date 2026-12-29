@@ -16,21 +16,27 @@ import java.util.List;
 public class PaiementController {
 
     private final PaiementService paiementService;
+    private final ControleAcces acces;
 
-    public PaiementController(PaiementService paiementService) {
+    public PaiementController(PaiementService paiementService, ControleAcces acces) {
         this.paiementService = paiementService;
+        this.acces = acces;
     }
 
-    // Afficher tous les paiements
+    // Afficher mes paiements (client ou commerçant), ou tous pour un ADMIN
     @GetMapping
     public List<Paiement> afficherPaiements() {
-        return paiementService.afficherPaiements();
+        String utilisateur = acces.idUtilisateur();
+        return acces.estAdmin()
+                ? paiementService.afficherPaiements()
+                : paiementService.afficherPaiementsDe(utilisateur);
     }
 
     // Rechercher un paiement par ID
     @GetMapping("/{id}")
     public ResponseEntity<?> rechercherPaiement(
             @PathVariable Long id) {
+        acces.verifierPaiement(id);
         return ResponseEntity.ok(
                 paiementService.rechercherPaiement(id));
     }
@@ -40,6 +46,7 @@ public class PaiementController {
     public ResponseEntity<?> modifierStatutPaiement(
             @PathVariable Long id,
             @RequestParam StatutPaiement statut) {
+        acces.verifierCommercantPaiement(id);
         Paiement paiement =
                 paiementService.modifierStatutPaiement(id, statut);
 
@@ -50,6 +57,7 @@ public class PaiementController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> supprimerPaiement(
             @PathVariable Long id) {
+        acces.verifierCommercantPaiement(id);
         paiementService.supprimerPaiement(id);
         return ResponseEntity.noContent().build();
     }

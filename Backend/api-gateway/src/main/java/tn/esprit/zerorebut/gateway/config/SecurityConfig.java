@@ -48,11 +48,8 @@ public class SecurityConfig {
                         // MS1 · Stocks
                         .pathMatchers(HttpMethod.GET, "/api/v1/stocks/**", "/api/stocks/**", "/api/produits/**", "/api/lots/**")
                         .hasAnyRole("COMMERCANT", "ADMIN", "ASSOCIATION", "CONSOMMATEUR")
-                        .pathMatchers(HttpMethod.POST,
-                                "/api/v1/stocks/*/reserver-offre", "/api/stocks/*/reserver-offre",
-                                "/api/v1/stocks/*/reserver-don", "/api/stocks/*/reserver-don",
-                                "/api/v1/stocks/*/liberer", "/api/stocks/*/liberer")
-                        .hasAnyRole("COMMERCANT", "ASSOCIATION", "CONSOMMATEUR", "ADMIN")
+                        // reserver-offre, reserver-don et liberer sont appelés par MS2 et MS4 sans passer
+                        // par la gateway : aucun droit particulier pour les clients et associations
                         .pathMatchers(HttpMethod.PUT, "/api/lots/*/bloquer")
                         .hasRole("ADMIN")
                         .pathMatchers("/api/v1/stocks/**", "/api/stocks/**", "/api/produits/**", "/api/lots/**")
@@ -61,8 +58,9 @@ public class SecurityConfig {
                         // MS2 · Offres anti-gaspillage
                         .pathMatchers(HttpMethod.GET, "/api/offres/**", "/api/paniers/**", "/api/categories/**")
                         .permitAll()
+                        // Appelés par MS3 sans passer par la gateway
                         .pathMatchers(HttpMethod.PUT, "/api/offres/*/reserver", "/api/offres/*/liberer")
-                        .hasAnyRole("CONSOMMATEUR", "COMMERCANT", "ADMIN")
+                        .hasRole("ADMIN")
                         .pathMatchers("/api/offres/**", "/api/paniers/**", "/api/categories/**")
                         .hasAnyRole("COMMERCANT", "ADMIN")
 
@@ -75,6 +73,8 @@ public class SecurityConfig {
                         .hasAnyRole("COMMERCANT", "ASSOCIATION", "ADMIN")
                         .pathMatchers("/api/demandes/**")
                         .hasAnyRole("ASSOCIATION", "ADMIN")
+                        .pathMatchers(HttpMethod.PUT, "/api/dons/*/reserver", "/api/dons/*/annuler-reservation")
+                        .hasAnyRole("ASSOCIATION", "COMMERCANT", "ADMIN")
                         .pathMatchers("/api/dons/**")
                         .hasAnyRole("COMMERCANT", "ADMIN")
 

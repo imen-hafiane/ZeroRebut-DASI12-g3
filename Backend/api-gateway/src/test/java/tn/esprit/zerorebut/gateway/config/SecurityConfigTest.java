@@ -88,6 +88,9 @@ class SecurityConfigTest {
         registry.add("spring.cloud.gateway.routes[2].id", () -> "ms-signalements");
         registry.add("spring.cloud.gateway.routes[2].uri", () -> uri);
         registry.add("spring.cloud.gateway.routes[2].predicates[0]", () -> "Path=/api/signalements/**,/api/traitements/**");
+        registry.add("spring.cloud.gateway.routes[4].id", () -> "ms-dons");
+        registry.add("spring.cloud.gateway.routes[4].uri", () -> uri);
+        registry.add("spring.cloud.gateway.routes[4].predicates[0]", () -> "Path=/api/dons/**");
         registry.add("spring.cloud.gateway.routes[3].id", () -> "ms-reservations");
         registry.add("spring.cloud.gateway.routes[3].uri", () -> uri);
         registry.add("spring.cloud.gateway.routes[3].predicates[0]", () -> "Path=/api/reservations/**,/api/commandes/**,/api/paiements/**");
@@ -198,5 +201,54 @@ class SecurityConfigTest {
                 .headers(headers -> headers.setBearerAuth("admin-token"))
                 .exchange()
                 .expectStatus().isOk();
+    }
+
+    @Test
+    @DisplayName("CONSOMMATEUR ne peut modifier ni le stock ni la quantité d'une offre")
+    void shouldForbidConsommateurFromChangingQuantities() {
+        Jwt jwt = buildJwt("kc-client-1", "consommateur", List.of("CONSOMMATEUR"));
+        when(jwtDecoder.decode("client-token")).thenReturn(Mono.just(jwt));
+
+        for (String uri : List.of("/api/v1/stocks/1/liberer", "/api/v1/stocks/1/reserver-don", "/api/stocks/1/liberer")) {
+            webTestClient.post().uri(uri)
+                    .headers(headers -> headers.setBearerAuth("client-token"))
+                    .exchange()
+                    .expectStatus().isForbidden();
+        }
+        webTestClient.put().uri("/api/offres/1/liberer")
+                .headers(headers -> headers.setBearerAuth("client-token"))
+                .exchange()
+                .expectStatus().isForbidden();
+    }
+
+    @Test
+    @DisplayName("/api/paiements est routé vers ms-reservations")
+    void shouldRoutePaiements() {
+        Jwt jwt = buildJwt("kc-client-1", "consommateur", List.of("CONSOMMATEUR"));
+        when(jwtDecoder.decode("client-token")).thenReturn(Mono.just(jwt));
+
+        webTestClient.get().uri("/api/paiements")
+                .headers(headers -> headers.setBearerAuth("client-token"))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.userId").isEqualTo("kc-client-1");
+    }
+
+    @Test
+    @DisplayName("ASSOCIATION peut réserver un don mais pas en créer")
+    void shouldAllowAssociationToReserveDon() {
+        Jwt jwt = buildJwt("kc-asso-1", "association", List.of("ASSOCIATION"));
+        when(jwtDecoder.decode("asso-token")).thenReturn(Mono.just(jwt));
+
+        webTestClient.put().uri("/api/dons/1/reserver")
+                .headers(headers -> headers.setBearerAuth("asso-token"))
+                .exchange()
+                .expectStatus().isOk();
+
+        webTestClient.post().uri("/api/dons")
+                .headers(headers -> headers.setBearerAuth("asso-token"))
+                .exchange()
+                .expectStatus().isForbidden();
     }
 }

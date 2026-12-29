@@ -88,6 +88,11 @@ public class CommandeService {
         return commandeRepository.findAll();
     }
 
+    // Afficher les commandes où l'utilisateur est client ou commerçant
+    public List<Commande> afficherCommandesDe(String utilisateur) {
+        return commandeRepository.findByUtilisateur(utilisateur);
+    }
+
     // Rechercher une commande par ID
     public Commande rechercherCommande(Long id) {
         return commandeRepository.findById(id)

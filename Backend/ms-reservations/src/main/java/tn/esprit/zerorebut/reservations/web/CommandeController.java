@@ -20,12 +20,15 @@ public class CommandeController {
 
     private final CommandeService commandeService;
     private final PaiementService paiementService;
+    private final ControleAcces acces;
 
     public CommandeController(
             CommandeService commandeService,
-            PaiementService paiementService) {
+            PaiementService paiementService,
+            ControleAcces acces) {
         this.commandeService = commandeService;
         this.paiementService = paiementService;
+        this.acces = acces;
     }
 
     // Créer une commande liée à une réservation
@@ -43,6 +46,8 @@ public class CommandeController {
                     "L'identifiant de la réservation est obligatoire");
         }
 
+        acces.verifierReservation(reservationId);
+
         Commande nouvelleCommande =
                 commandeService.creerCommande(
                         commande, reservationId);
@@ -51,16 +56,20 @@ public class CommandeController {
                 .body(nouvelleCommande);
     }
 
-    // Afficher toutes les commandes
+    // Afficher mes commandes (client ou commerçant), ou toutes pour un ADMIN
     @GetMapping
     public List<Commande> afficherCommandes() {
-        return commandeService.afficherCommandes();
+        String utilisateur = acces.idUtilisateur();
+        return acces.estAdmin()
+                ? commandeService.afficherCommandes()
+                : commandeService.afficherCommandesDe(utilisateur);
     }
 
     // Rechercher une commande par ID
     @GetMapping("/{id}")
     public ResponseEntity<?> rechercherCommande(
             @PathVariable Long id) {
+        acces.verifierCommande(id);
         return ResponseEntity.ok(
                 commandeService.rechercherCommande(id));
     }
@@ -69,6 +78,7 @@ public class CommandeController {
     @PutMapping("/{id}/confirmer")
     public ResponseEntity<?> confirmerCommande(
             @PathVariable Long id) {
+        acces.verifierCommande(id);
         return ResponseEntity.ok(
                 commandeService.confirmerCommande(id));
     }
@@ -77,6 +87,7 @@ public class CommandeController {
     @PutMapping("/{id}/annuler")
     public ResponseEntity<?> annulerCommande(
             @PathVariable Long id) {
+        acces.verifierCommande(id);
         return ResponseEntity.ok(
                 commandeService.annulerCommande(id));
     }
@@ -85,6 +96,7 @@ public class CommandeController {
     @PutMapping("/{id}/terminer")
     public ResponseEntity<?> terminerCommande(
             @PathVariable Long id) {
+        acces.verifierCommande(id);
         return ResponseEntity.ok(
                 commandeService.terminerCommande(id));
     }
@@ -93,6 +105,7 @@ public class CommandeController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> supprimerCommande(
             @PathVariable Long id) {
+        acces.verifierCommande(id);
         commandeService.supprimerCommande(id);
         return ResponseEntity.noContent().build();
     }
@@ -103,6 +116,7 @@ public class CommandeController {
             @PathVariable Long id,
             @RequestParam(required = false) BigDecimal montant,
             @RequestParam(required = false) ModePaiement mode) {
+        acces.verifierCommande(id);
         if (montant == null || mode == null) {
             throw new IllegalArgumentException(
                     "Le montant et le mode de paiement sont obligatoires");

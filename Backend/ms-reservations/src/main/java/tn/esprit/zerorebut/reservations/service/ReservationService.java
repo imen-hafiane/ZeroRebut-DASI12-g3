@@ -90,6 +90,12 @@ public class ReservationService {
         return reservationRepository.findByIdClient(clientId);
     }
 
+    // Afficher les réservations où l'utilisateur est client ou commerçant
+    public List<Reservation> afficherReservationsDe(String utilisateur) {
+        return reservationRepository
+                .findByIdClientOrIdCommercant(utilisateur, utilisateur);
+    }
+
     // Rechercher une réservation par ID
     public Reservation rechercherReservation(Long id) {
         return reservationRepository.findById(id)

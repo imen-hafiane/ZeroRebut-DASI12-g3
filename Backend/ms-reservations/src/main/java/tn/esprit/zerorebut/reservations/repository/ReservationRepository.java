@@ -14,6 +14,9 @@ public interface ReservationRepository
 
     List<Reservation> findByIdClient(String idClient);
 
+    List<Reservation> findByIdClientOrIdCommercant(
+            String idClient, String idCommercant);
+
     // Verrou : deux annulations simultanées ne libèrent pas deux fois les paniers
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Reservation> findByIdReservation(Long idReservation);

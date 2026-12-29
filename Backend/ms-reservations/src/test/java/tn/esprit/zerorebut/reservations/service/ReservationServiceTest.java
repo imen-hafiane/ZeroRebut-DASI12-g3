@@ -76,8 +76,7 @@ class ReservationServiceTest {
 
         service.confirmerReservation(1L);
 
-        // Object : ApplicationEventPublisher a deux surcharges de publishEvent
-        verify(evenements).publishEvent((Object) new ReservationConfirmee(1L, "client-1", "commercant-1"));
+        verify(evenements).publishEvent(new ReservationConfirmee(1L, "client-1", "commercant-1"));
     }
 
     @Test

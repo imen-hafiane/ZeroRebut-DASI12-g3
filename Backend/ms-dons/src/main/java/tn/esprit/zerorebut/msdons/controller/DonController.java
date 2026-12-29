@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.zerorebut.msdons.dto.DonDTO;
 import tn.esprit.zerorebut.msdons.entity.StatutDon;
 import tn.esprit.zerorebut.msdons.entity.TypeDon;
@@ -12,6 +13,7 @@ import tn.esprit.zerorebut.msdons.service.DonService;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @RestController
 @RequestMapping("/api/dons")
@@ -71,17 +73,35 @@ public class DonController {
     @PutMapping("/{id}/reserver")
     public ResponseEntity<DonDTO> reserverDon(
             @PathVariable Long id,
-            @RequestBody Map<String, Object> reservationData) {
-        String beneficiaireId = reservationData.get("beneficiaireId").toString();
+            @RequestBody Map<String, Object> reservationData,
+            @RequestHeader(value = "X-User-Id", required = false) String utilisateurId,
+            @RequestHeader(value = "X-User-Roles", defaultValue = "") String roles) {
+        // Une association réserve toujours pour elle-même
+        String beneficiaireId = estAssociation(roles)
+                ? utilisateurId
+                : reservationData.get("beneficiaireId").toString();
         String beneficiaireNom = reservationData.get("beneficiaireNom").toString();
         DonDTO reservedDon = donService.reserverDon(id, beneficiaireId, beneficiaireNom);
         return ResponseEntity.ok(reservedDon);
     }
 
     @PutMapping("/{id}/annuler-reservation")
-    public ResponseEntity<DonDTO> annulerReservation(@PathVariable Long id) {
+    public ResponseEntity<DonDTO> annulerReservation(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-User-Id", required = false) String utilisateurId,
+            @RequestHeader(value = "X-User-Roles", defaultValue = "") String roles) {
+        if (estAssociation(roles)
+                && !Objects.equals(utilisateurId, donService.getDonById(id).getReserveParId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Ce don est réservé par un autre bénéficiaire");
+        }
         DonDTO don = donService.annulerReservation(id);
         return ResponseEntity.ok(don);
+    }
+
+    /** Rôles transmis par la gateway ; un commerçant ou un administrateur garde ses droits. */
+    private boolean estAssociation(String roles) {
+        return roles.contains("ROLE_ASSOCIATION")
+                && !roles.contains("ROLE_ADMIN") && !roles.contains("ROLE_COMMERCANT");
     }
 
     @DeleteMapping("/{id}")

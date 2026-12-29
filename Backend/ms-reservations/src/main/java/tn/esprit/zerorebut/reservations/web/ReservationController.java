@@ -7,11 +7,9 @@ import org.springframework.web.bind.annotation.*;
 
 import tn.esprit.zerorebut.reservations.domain.Annulation;
 import tn.esprit.zerorebut.reservations.domain.Reservation;
+import tn.esprit.zerorebut.reservations.exception.AccesException;
 import tn.esprit.zerorebut.reservations.service.AnnulationService;
 import tn.esprit.zerorebut.reservations.service.ReservationService;
-
-import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -19,12 +17,15 @@ public class ReservationController {
 
     private final ReservationService reservationService;
     private final AnnulationService annulationService;
+    private final ControleAcces acces;
 
     public ReservationController(
             ReservationService reservationService,
-            AnnulationService annulationService) {
+            AnnulationService annulationService,
+            ControleAcces acces) {
         this.reservationService = reservationService;
         this.annulationService = annulationService;
+        this.acces = acces;
     }
 
     // Créer une réservation
@@ -36,6 +37,12 @@ public class ReservationController {
                     "Les informations de réservation sont obligatoires");
         }
 
+        // Seul un ADMIN peut réserver au nom d'un autre client
+        String utilisateur = acces.idUtilisateur();
+        if (!acces.estAdmin()) {
+            reservation.setIdClient(utilisateur);
+        }
+
         Reservation nouvelleReservation =
                 reservationService.creerReservation(reservation);
 
@@ -43,27 +50,33 @@ public class ReservationController {
                 .body(nouvelleReservation);
     }
 
-    // Afficher les réservations d'un client
+    // Afficher mes réservations (client ou commerçant) ; un ADMIN voit tout ou filtre par client
     @GetMapping
     public ResponseEntity<?> afficherReservations(
-            @RequestParam String clientId) {
-        if (clientId.isBlank()) {
-            return ResponseEntity.badRequest().body(
-                    Map.of("message",
-                            "L'identifiant du client est obligatoire"));
+            @RequestParam(required = false) String clientId) {
+        String utilisateur = acces.idUtilisateur();
+
+        if (clientId == null || clientId.isBlank()) {
+            return ResponseEntity.ok(acces.estAdmin()
+                    ? reservationService.afficherReservations()
+                    : reservationService.afficherReservationsDe(utilisateur));
         }
 
-        List<Reservation> reservations =
-                reservationService.afficherReservationsParClient(
-                        clientId.trim());
+        if (!acces.estAdmin() && !clientId.trim().equals(utilisateur)) {
+            throw new AccesException(HttpStatus.FORBIDDEN,
+                    "Accès refusé aux réservations d'un autre client");
+        }
 
-        return ResponseEntity.ok(reservations);
+        return ResponseEntity.ok(
+                reservationService.afficherReservationsParClient(
+                        clientId.trim()));
     }
 
     // Confirmer une réservation
     @PutMapping("/{id}/confirmer")
     public ResponseEntity<?> confirmerReservation(
             @PathVariable Long id) {
+        acces.verifierReservation(id);
         return ResponseEntity.ok(
                 reservationService.confirmerReservation(id));
     }
@@ -72,6 +85,7 @@ public class ReservationController {
     @PutMapping("/{id}/expirer")
     public ResponseEntity<?> expirerReservation(
             @PathVariable Long id) {
+        acces.verifierCommercantReservation(id);
         return ResponseEntity.ok(
                 reservationService.expirerReservation(id));
     }
@@ -81,6 +95,7 @@ public class ReservationController {
     public ResponseEntity<?> annulerReservation(
             @PathVariable Long id,
             @RequestBody(required = false) AnnulationRequest request) {
+        acces.verifierReservation(id);
         if (request == null) {
             throw new IllegalArgumentException(
                     "Les informations d'annulation sont obligatoires");
@@ -99,6 +114,7 @@ public class ReservationController {
     @DeleteMapping("/{id}")
     public ResponseEntity<?> supprimerReservation(
             @PathVariable Long id) {
+        acces.verifierReservation(id);
         reservationService.supprimerReservation(id);
         return ResponseEntity.noContent().build();
     }
