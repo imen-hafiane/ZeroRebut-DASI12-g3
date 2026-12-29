@@ -29,6 +29,7 @@ public class DonMapper {
                 don.getReserveParNom()
         );
         dto.setIdArticleStock(don.getIdArticleStock());
+        dto.setIdAttributionDon(don.getIdAttributionDon());
         return dto;
     }
 

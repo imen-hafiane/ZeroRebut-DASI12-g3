@@ -1,14 +1,18 @@
 package tn.esprit.zerorebut.msdons.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.zerorebut.msdons.dto.DonDTO;
+import tn.esprit.zerorebut.msdons.entity.AttributionDon;
 import tn.esprit.zerorebut.msdons.entity.Don;
 import tn.esprit.zerorebut.msdons.entity.StatutDon;
 import tn.esprit.zerorebut.msdons.entity.TypeDon;
 import tn.esprit.zerorebut.msdons.exception.ResourceNotFoundException;
 import tn.esprit.zerorebut.msdons.mapper.DonMapper;
+import tn.esprit.zerorebut.msdons.messaging.DonAttribue;
+import tn.esprit.zerorebut.msdons.repository.AttributionDonRepository;
 import tn.esprit.zerorebut.msdons.repository.DonRepository;
 
 import java.time.LocalDateTime;
@@ -27,6 +31,12 @@ public class DonService {
 
     @Autowired
     private StockDonService stockDonService;
+
+    @Autowired
+    private AttributionDonRepository attributionRepository;
+
+    @Autowired
+    private ApplicationEventPublisher evenements;
 
     public List<DonDTO> getAllDons() {
         return donRepository.findAll().stream()
@@ -114,6 +124,11 @@ public class DonService {
         don.setReserveParId(beneficiaireId);
         don.setReserveParNom(beneficiaireNom);
         don.setDateReservation(LocalDateTime.now());
+
+        AttributionDon attribution = attributionRepository.save(new AttributionDon(id, beneficiaireId));
+        don.setIdAttributionDon(attribution.getId());
+        // MS5 prépare la collecte à la réception de cet événement
+        evenements.publishEvent(new DonAttribue(attribution.getId(), id, beneficiaireId, don.getDonateurId()));
         
         Don updatedDon = donRepository.save(don);
         return donMapper.toDTO(updatedDon);
@@ -131,6 +146,7 @@ public class DonService {
         don.setReserveParId(null);
         don.setReserveParNom(null);
         don.setDateReservation(null);
+        don.setIdAttributionDon(null);
         
         Don updatedDon = donRepository.save(don);
         return donMapper.toDTO(updatedDon);

@@ -1,12 +1,14 @@
 
 package tn.esprit.zerorebut.reservations.service;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import tn.esprit.zerorebut.reservations.domain.Reservation;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
 import tn.esprit.zerorebut.reservations.exception.RessourceIntrouvableException;
+import tn.esprit.zerorebut.reservations.messaging.ReservationConfirmee;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
 import java.time.LocalDateTime;
@@ -17,12 +19,15 @@ public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final PaniersService paniersService;
+    private final ApplicationEventPublisher evenements;
 
     public ReservationService(
             ReservationRepository reservationRepository,
-            PaniersService paniersService) {
+            PaniersService paniersService,
+            ApplicationEventPublisher evenements) {
         this.reservationRepository = reservationRepository;
         this.paniersService = paniersService;
+        this.evenements = evenements;
     }
 
     // Créer une réservation et retirer les paniers de l'offre (MS2)
@@ -110,6 +115,12 @@ public class ReservationService {
         }
 
         reservation.setStatut(StatutReservation.CONFIRMEE);
+
+        // MS5 prépare la collecte à la réception de cet événement
+        evenements.publishEvent(new ReservationConfirmee(
+                reservation.getIdReservation(),
+                reservation.getIdClient(),
+                reservation.getIdCommercant()));
 
         return reservationRepository.save(reservation);
     }

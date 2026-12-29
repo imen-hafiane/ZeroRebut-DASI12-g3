@@ -73,6 +73,9 @@ public class Don {
     @Column(updatable = false)
     private Long idArticleStock;
 
+    /** Attribution en cours (null si le don n'est pas réservé), référence de la collecte dans MS5. */
+    private Long idAttributionDon;
+
     @PrePersist
     protected void onCreate() {
         dateCreation = LocalDateTime.now();
@@ -220,5 +223,13 @@ public class Don {
 
     public void setIdArticleStock(Long idArticleStock) {
         this.idArticleStock = idArticleStock;
+    }
+
+    public Long getIdAttributionDon() {
+        return idAttributionDon;
+    }
+
+    public void setIdAttributionDon(Long idAttributionDon) {
+        this.idAttributionDon = idAttributionDon;
     }
 }

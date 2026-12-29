@@ -6,9 +6,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import tn.esprit.zerorebut.reservations.client.OffresClient.OffreDto;
 import tn.esprit.zerorebut.reservations.domain.Reservation;
 import tn.esprit.zerorebut.reservations.domain.StatutReservation;
+import tn.esprit.zerorebut.reservations.messaging.ReservationConfirmee;
 import tn.esprit.zerorebut.reservations.repository.ReservationRepository;
 
 import java.util.Optional;
@@ -23,6 +25,7 @@ class ReservationServiceTest {
 
     @Mock ReservationRepository repository;
     @Mock PaniersService paniers;
+    @Mock ApplicationEventPublisher evenements;
     @InjectMocks ReservationService service;
 
     Reservation reservation;
@@ -62,6 +65,19 @@ class ReservationServiceTest {
 
         assertThatThrownBy(() -> service.creerReservation(reservation))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void confirmerPrevientLaCollecte() {
+        reservation.setIdReservation(1L);
+        reservation.setIdCommercant("commercant-1");
+        reservation.setStatut(StatutReservation.EN_ATTENTE);
+        when(repository.findByIdReservation(1L)).thenReturn(Optional.of(reservation));
+
+        service.confirmerReservation(1L);
+
+        // Object : ApplicationEventPublisher a deux surcharges de publishEvent
+        verify(evenements).publishEvent((Object) new ReservationConfirmee(1L, "client-1", "commercant-1"));
     }
 
     @Test

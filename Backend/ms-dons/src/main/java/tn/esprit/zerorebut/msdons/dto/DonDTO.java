@@ -53,6 +53,9 @@ public class DonDTO {
     @Positive(message = "L'ID de l'article de stock doit être positif")
     private Long idArticleStock;
 
+    /** En lecture seule : à transmettre à MS5 pour planifier la collecte. */
+    private Long idAttributionDon;
+
     // Constructeurs
     public DonDTO() {}
 
@@ -204,5 +207,13 @@ public class DonDTO {
 
     public void setIdArticleStock(Long idArticleStock) {
         this.idArticleStock = idArticleStock;
+    }
+
+    public Long getIdAttributionDon() {
+        return idAttributionDon;
+    }
+
+    public void setIdAttributionDon(Long idAttributionDon) {
+        this.idAttributionDon = idAttributionDon;
     }
 }
