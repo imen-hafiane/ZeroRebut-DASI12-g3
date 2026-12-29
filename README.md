@@ -253,3 +253,14 @@ Pour plus d'informations, consulter:
 ---
 
 **🎉 Prêt à utiliser! Lancez `npm start` dans le Frontend et profitez de la plateforme ZeroRebut!**
+
+## 🧪 Tester le backend (Windows)
+
+Prérequis : Java 17, Docker Desktop, MySQL sur le port 3306.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\tests.ps1      # tests Maven de chaque service
+docker compose -f docker-compose.dev.yml up -d                  # RabbitMQ et Keycloak
+powershell -ExecutionPolicy Bypass -File scripts\demarrer.ps1   # une fenêtre par service
+powershell -ExecutionPolicy Bypass -File scripts\scenario.ps1   # scénario complet via la gateway
+```
